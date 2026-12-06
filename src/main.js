@@ -485,10 +485,16 @@ function hud() {
   if (gro) chips.unshift('<span class="chip" style="color:#d8ffb0">경직</span>');
   if (bs.coreT > 0) chips.unshift('<span class="chip" style="color:#ffe14a">핵 노출</span>');
   const ch = chips.join(''); if ($('chips')._h !== ch) { $('chips').innerHTML = ch; $('chips')._h = ch; }
-  $('necroFill').style.width = Math.min(100, (B.necro.hp / B.necro.maxHp) * 100) + '%';
+  const nk = Math.min(100, (B.necro.hp / B.necro.maxHp) * 100), np = $('necroFill').closest('.necro-plate');
+  $('necroFill').style.width = nk + '%'; $('necroGhost').style.width = nk + '%';
+  $('necroText').textContent = `체력 ${Math.max(0, Math.ceil(B.necro.hp))} / ${Math.ceil(B.necro.maxHp)}`;
+  if (hudPrev.nhp != null && B.necro.hp < hudPrev.nhp - 0.5) { np.classList.remove('hit'); void np.offsetWidth; np.classList.add('hit'); }
+  hudPrev.nhp = B.necro.hp;
+  np.classList.toggle('low', nk < 35 && B.state !== 'end'); document.body.classList.toggle('lowhp', nk < 35 && B.state === 'fight');
   hudT += 1 / 60; paintNecroPic($('necroPic'), hudT);
   const alive = B.units.filter((u) => !u.dead).length;
-  const sy = `<span class="chip" style="color:#b9a99a">좀비 ${alive}/${MAX_UNITS}</span>` + Object.entries(B.syn).map(([k, n]) => `<span class="chip" style="color:#f2c14e">${k} ${n}</span>`).join('');
+  const gs = Math.round(B.guardShare() * 100);
+  const sy = `<span class="chip guard" style="color:${gs ? '#b8f070' : '#ff5a5a'}" title="살아 있는 좀비가 묘지기 대신 공격을 막아 줍니다">수호 ${gs}%</span><span class="chip" style="color:#b9a99a">좀비 ${alive}/${MAX_UNITS}</span>` + Object.entries(B.syn).map(([k, n]) => `<span class="chip" style="color:#f2c14e">${k} ${n}</span>`).join('');
   if ($('syn')._h !== sy) { $('syn').innerHTML = sy; $('syn')._h = sy; }
   $('manaNum').textContent = Math.floor(B.mana);
   [...$('manaBar').children].forEach((e, i) => { const f = clamp(B.mana - i); e.style.setProperty('--f', f * 100 + '%'); e.classList.toggle('full', f >= 1); });
@@ -525,6 +531,7 @@ addEventListener('keydown', (e) => {
 });
 
 function showResult(r) {
+  document.body.classList.remove('lowhp');
   r.bossMax = battle.boss.maxHp;
   const rw = applyResult(r), box = $('result');
   const rg = REGIONS.find((q) => q.id === r.region);

@@ -17,6 +17,7 @@ export const NECRO = { x: 38, y: 142, r: 48 };
 const ELEM_RAMP = { phys: RAMP.bone, fire: RAMP.fire, ice: RAMP.ice, poison: RAMP.poison, shock: RAMP.shock, dark: RAMP.dark, holy: RAMP.holy, earth: RAMP.earth, water: RAMP.water };
 const ELEM_NUM = { phys: '#ffffff', fire: '#ffb070', ice: '#bfe8ff', poison: '#a8e64a', shock: '#fff27a', dark: '#d6a8ff', holy: '#fff6c0', earth: '#e8c890', water: '#9ad6ff' };
 export const MAX_UNITS = 12;
+export const GUARD = { per: 0.2, max: 0.8, taken: 1 }; // 묘지 수호 비율
 
 export class Battle {
   constructor(o) {
@@ -178,13 +179,27 @@ export class Battle {
       if (guard && guard !== u && u.x < guard.x && Math.abs(u.y - guard.y) < 22) d *= 0.5;
       u.takeHit(d, o);
     }
-    if (o.necro !== false && this.inZone(z, this.necro.x, this.necro.y) && o.necro) this.hurtNecro(this.necro.maxHp * BOSS_BAL.necro * (1 + 0.12 * this.diff) * (dmg / Math.max(1, this.boss.atk))); // 보스 공격력이 아니라 묘지기 체력 비율로
+    if (o.necro !== false && this.inZone(z, this.necro.x, this.necro.y) && o.necro) this.necroHit(dmg, o);
   }
-  hurtNecro(d) {
-    const n = this.necro; n.hp = Math.max(0, n.hp - d);
-    if (n.body) { n.body.flash(); n.body.stop(0.08); n.body.kick('ox', -40); n.body.kick('sx', 2); }
-    this.fx.number(n.x, n.y - 20, Math.round(d), { color: '#ff5a5a', big: true });
-    this.flashScreen('#ff3040', 0.25, 0.25); this.shake(2);
+  // 묘지 수호: 살아 있는 좀비 한 마리당 20%씩(최대 80%) 묘지기 대신 몸으로 막는다.
+  // 막은 몫은 묘지기와 가장 가까운 좀비가 고스란히 맞는다 → 경호 좀비를 어디에 두느냐가 곧 전략.
+  guardShare() { return Math.min(GUARD.max, this.units.filter((u) => !u.dead).length * GUARD.per); }
+  necroHit(dmg, o = {}) {
+    const n = this.necro, share = this.guardShare();
+    if (share > 0) {
+      const g = this.units.filter((u) => !u.dead).sort((a, b) => Math.hypot(a.x - n.x, a.y - n.y) - Math.hypot(b.x - n.x, b.y - n.y))[0];
+      g.takeHit(dmg * share * GUARD.taken, o);
+      const gx = g.x, gy = g.y - 8;
+      this.effect({ dur: 0.35, draw: (ctx, v, t) => { const a = 1 - t / 0.35; D.line(ctx, v, n.x + 4, n.y - 12, gx, gy, '#9ae64a', 2, a * 0.8); D.ellipse(ctx, v, gx, gy, 7, 9, '#d8ffb0', a * 0.7, 1); } });
+      this.fx.number(gx, gy - 10, '막음', { color: '#b8f070' });
+    }
+    if (share < 1) this.hurtNecro(n.maxHp * BOSS_BAL.necro * (1 + 0.12 * this.diff) * (dmg / Math.max(1, this.boss.atk)) * (1 - share), share); // 보스 공격력이 아니라 묘지기 체력 비율로
+  }
+  hurtNecro(d, guarded = 0) {
+    const n = this.necro; n.hp = Math.max(0, n.hp - d); n.hurtT = 0.5;
+    if (n.body) { n.body.flash(); n.body.stop(0.08); n.body.kick('ox', -40 * (1 - guarded * 0.7)); n.body.kick('sx', 2); }
+    this.fx.number(n.x, n.y - 20, Math.max(1, Math.round(d)), { color: '#ff5a5a', big: guarded < 0.5 });
+    this.flashScreen('#ff3040', 0.12, 0.08 + 0.17 * (1 - guarded)); this.shake(0.8 + 1.2 * (1 - guarded));
     if (n.hp <= 0) this.end(false);
   }
   killUnit(u, eaten) {
@@ -409,11 +424,26 @@ export class Battle {
     }
     for (const e of this.effects) if (e.layer !== 'back' && e.draw) e.draw(ctx, v, e.t, e);
     this.fx.draw(ctx, v);
+    drawNecroHp(ctx, v, this);
     if (this.screenFlash) { const f = this.screenFlash; ctx.globalAlpha = f.a * (f.t / f.max); ctx.fillStyle = f.color; ctx.fillRect(0, 0, FIELD.W * S, FIELD.H * S); ctx.globalAlpha = 1; }
   }
   shakeOffset() {
     return { x: noise1(this.shakeT * 28, 3) * this.shakeAmp, y: noise1(this.shakeT * 28, 7) * this.shakeAmp * 0.7 };
   }
+}
+
+// 묘지기 발밑 체력바 + 수호 칸(좀비가 막아 주는 정도)
+function drawNecroHp(ctx, v, B) {
+  const n = B.necro; if (B.state === 'end' && n.hp <= 0) return;
+  const W = 26, x = Math.round(n.x - W / 2), y = Math.round(n.y + 5), k = clamp(n.hp / n.maxHp);
+  if (n.hurtT > 0) n.hurtT -= 1 / 60;
+  n.ghost = n.ghost == null ? k : Math.max(k, n.ghost - 0.004);
+  D.rect(ctx, v, x - 1, y - 1, W + 2, 5, '#08050a', 0.9);
+  D.rect(ctx, v, x, y, W * n.ghost, 3, '#fff3d8');
+  const low = k < 0.35, col = low ? (Math.sin(B.time * 12) > 0 ? '#ff5a5a' : '#d83a48') : '#9ae64a';
+  D.rect(ctx, v, x, y, W * k, 3, col); D.rect(ctx, v, x, y, W * k, 1, low ? '#ffb0a0' : '#d8ffb0');
+  const share = B.guardShare(), pips = Math.round(share / GUARD.per), max = Math.round(GUARD.max / GUARD.per);
+  for (let i = 0; i < max; i++) D.rect(ctx, v, x + i * 4, y + 5, 3, 2, i < pips ? '#d8ffb0' : '#3a2c38', i < pips ? 0.95 : 0.8);
 }
 
 function drawWarn(ctx, v, w, B) {
