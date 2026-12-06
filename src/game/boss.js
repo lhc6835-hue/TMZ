@@ -10,9 +10,10 @@ import { RAMP } from '../core/color.js';
 import { sfx } from '../core/audio.js';
 import * as D from '../core/draw.js';
 import { Rig } from './rig.js';
+import { IDLE2, DRAW2, PATTERNS2, PHASE2_2, PASSIVE2, PAT2 } from './boss2.js';
 
 const GLOBAL = ['ox', 'oy', 'sx', 'sy', 'lean'];
-const LAG = /^(head|tent)/;
+const LAG = /^(head|tent|cape|wing)/;
 
 export class Boss {
   constructor(def, diff, B, sp) {
@@ -67,12 +68,18 @@ export class Boss {
     if (c['head.r']) c['head.r'].kick(1.6 * power);
     if (c['armL.r']) c['armL.r'].kick(-0.8 * power);
   }
+  // 좀비 기술로 보스를 묶는다(단체 사진·알현·개구리). 경직과 달리 경직 게이지와 무관.
+  stun(t, pose = true) {
+    if (this.dead) return;
+    this.cancel(); this.stunT = Math.max(this.stunT || 0, t); this.idleW.t = 0;
+    if (pose) this.pose({ 'torso.y': 1.2, 'head.y': 1.8, 'head.r': 0.14, 'torso.r': 0.06, sy: 0.94, sx: 1.04 }, 200, 12);
+  }
   play(keys) { this.keys = keys; this.kt = 0; this.ki = 0; this.idleW.t = 0; }
-  cancel() { this.keys = null; this.B.cancelWarns(this); if (this.heldUnit) this.release(); this.rest(); this.idleW.t = 1; }
+  cancel() { this.gaze = null; this.charge = null; this.stgMul = 1; this.keys = null; this.B.cancelWarns(this); if (this.heldUnit) this.release(); this.rest(); this.idleW.t = 1; }
 
   addStagger(v) {
     if (this.groggyT > 0 || this.dead) return;
-    this.stagger += v;
+    this.stagger += v * (this.stgMul || 1);
     if (this.stagger >= this.staggerMax) this.groggy();
   }
   groggy() {
@@ -104,8 +111,11 @@ export class Boss {
     const sdt = dt * this.speed;
     for (const n in this.ch) this.ch[n].update(sdt);
     this.idleW.update(sdt);
+    if (this.morphT > 0) this.morphT -= dt;
+    if (this.stunT > 0) { this.stunT -= dt; if (this.stunT <= 0) { this.rest(40, 10); this.idleW.t = 1; this.next = Math.max(this.next, 1); } return; }
     if (this.groggyT > 0) { this.groggyT -= dt; if (this.groggyT <= 0) { this.groggyT = 0; this.rest(40, 10); this.idleW.t = 1; this.next = 1.2; } return; }
     if (this.coreT > 0) this.coreT -= dt;
+    const PS = PASSIVE2[this.def.boss]; if (PS) PS.call(this, dt, this.B);
     if (this.phase === 1 && this.hp < this.maxHp * 0.5 && !this.keys) { this.phase = 2; this.play(this.phaseShift()); }
     if (this.keys) {
       this.kt += sdt;
@@ -145,7 +155,7 @@ export class Boss {
       this.B.killUnit(u, true);
       this.hp = Math.min(this.maxHp, this.hp + this.maxHp * 0.03);
       this.B.fx.number(this.x, this.y - 40, '+' + Math.round(this.maxHp * 0.03), { color: '#7ee04a' });
-      sfx('goo'); this.ch.sy.kick(1.6); this.ch.sx.kick(-1.2); this.ch['head.r'].kick(-2);
+      sfx(this.holdSfx || 'goo'); this.ch.sy.kick(1.6); this.ch.sx.kick(-1.2); this.ch['head.r'].kick(-2);
     }
   }
   release(broken) {
@@ -169,6 +179,7 @@ export class Boss {
     let dAlpha = 1, sink = 0;
     if (this.dead) { const u = clamp(this.deathT / 2.2); dAlpha = 1 - clamp((u - 0.55) / 0.45); sink = u * u * 10; jx += (Math.random() - 0.5) * 1.6 * (1 - u); }
     D.ellipse(ctx, v, this.x + c.ox.v * 0.6, this.y + 1, this.hw * 1.2 * c.sx.v, 3.2, '#1a0e16', 0.38 * dAlpha);
+    if (this.morphT > 0 && this.morph) { this.morph(ctx, v, this); return; }
     this.solve(); this.rig.skin();
     const root = { x: (this.x + c.ox.v + jx - v.cx) * S, y: (this.y - c.oy.v + sink - v.cy) * S, S, sx: c.sx.v, sy: c.sy.v, skew: c.lean.v };
     ctx.save();
@@ -489,5 +500,7 @@ const PHASE2 = {
   },
 };
 
+Object.assign(IDLE, IDLE2); Object.assign(DRAW_EXTRA, DRAW2); Object.assign(PATTERNS, PATTERNS2); Object.assign(PHASE2, PHASE2_2);
+
 // 점검 도구(tools/rig-lab.html)용
-export const __PAT = { iceSlam, iceIcicle, iceBreath, iceSpikeLine, slimeSweep, slimeAcid, slimeDevour, slimeBurst, rockBoulder, rockQuake, rockFissure, rockCore };
+export const __PAT = { ...PAT2, iceSlam, iceIcicle, iceBreath, iceSpikeLine, slimeSweep, slimeAcid, slimeDevour, slimeBurst, rockBoulder, rockQuake, rockFissure, rockCore };

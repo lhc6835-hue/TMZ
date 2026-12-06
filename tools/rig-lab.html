@@ -11,7 +11,9 @@ const q = new URLSearchParams(location.search);
 const S = +(q.get('s') || 3), COLS = 9, CW = 64, CH = 58;
 const noop = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : noop), apply: () => noop });
 const regs = REGIONS.filter((r) => !r.locked && (!q.get('boss') || r.boss === q.get('boss')));
-const pats = { ice_golem: ['iceSlam', 'iceIcicle', 'iceBreath', 'iceSpikeLine', 'hit', 'groggy'], slime_horror: ['slimeSweep', 'slimeAcid', 'slimeDevour', 'slimeBurst', 'hit', 'groggy'], rock_golem: ['rockBoulder', 'rockQuake', 'rockFissure', 'rockCore', 'hit', 'groggy'] };
+const pats = { ice_golem: ['iceSlam', 'iceIcicle', 'iceBreath', 'iceSpikeLine', 'hit', 'groggy'], slime_horror: ['slimeSweep', 'slimeAcid', 'slimeDevour', 'slimeBurst', 'hit', 'groggy'], rock_golem: ['rockBoulder', 'rockQuake', 'rockFissure', 'rockCore', 'hit', 'groggy'],
+  dark_knight: ['knDash', 'knClones', 'knPillars', 'knStorm', 'hit', 'groggy'], fire_demon: ['fdCombo', 'fdRing', 'fdMeteor', 'fdEruption', 'hit', 'groggy'], abyss_spawn: ['abBeams', 'abTentacles', 'abGaze', 'abMaw', 'hit', 'groggy'],
+  aqua_mech: ['amGrab', 'amMissiles', 'amVent', 'amRail', 'hit', 'groggy'], gold_demon: ['gdSlash', 'gdSuns', 'gdGlare', 'gdQuake', 'gdHeart', 'hit', 'groggy'] };
 const only = q.get('pat'); if (only) for (const k in pats) pats[k] = pats[k].filter((n) => only.split(',').includes(n));
 const rows = regs.reduce((a, r) => a + pats[r.boss].length, 0);
 const cv = document.getElementById('c'); cv.width = (COLS + 1) * CW * S; cv.height = rows * CH * S;

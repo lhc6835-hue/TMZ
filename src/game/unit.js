@@ -95,7 +95,10 @@ export class Unit {
     if (this.invuln > 0) { this.B.fx.number(this.x, this.y - 14, '무적', { color: '#bfe8ff' }); return 0; }
     const bl = this.B.boss.st.blind;
     if (bl && R.chance(bl.v)) { this.B.fx.number(this.x, this.y - 14, 'MISS', { color: '#c8c0a8' }); return 0; }
+    for (const b of this.buffs) if (b.evade && R.chance(b.evade)) { this.B.fx.number(this.x, this.y - 14, '회피', { color: b.evadeC || '#c8d8e8' }); this.body.kick('ox', -20); return 0; }
     if (this.kit.onHurt) dmg = this.kit.onHurt(this, dmg, o) ?? dmg;
+    const sh = this.mem.share;
+    if (sh && sh.t > 0 && !o.shared && !sh.to.dead && sh.to !== this) { const s = dmg * sh.k; dmg -= s; sh.to.takeHit(s, { ...o, shared: true, knock: 0.2 }); if (sh.onShare) sh.onShare(s); }
     dmg *= this.dr;
     if (this.shield > 0) {
       const s = Math.min(this.shield, dmg); this.shield -= s; dmg -= s;
@@ -129,9 +132,11 @@ export class Unit {
     }
     this.buffs = this.buffs.filter((x) => x.t > 0);
     if (this.invuln > 0) this.invuln -= dt;
+    if (this.mem.share) { this.mem.share.t -= dt; if (this.mem.share.t <= 0) this.mem.share = null; }
     if (this.taunt > 0) this.taunt -= dt;
     if (this.kit.passive) this.kit.passive(this, dt, B);
     if (this.frozenT > 0) { this.frozenT -= dt; return; } // 얼어붙음: 몸까지 정지
+    if (this.mem.stunT > 0) { this.mem.stunT -= dt; if (Math.random() < dt * 12) b.kick('ox', R.range(-8, 8)); b.update(dt); return; } // 공포: 몸은 떨지만 아무것도 못 한다
     b.update(dt);
     if (b.freezeT > 0) return;
     if (this.state === 'spawn') { this.spawnT -= dt; if (this.spawnT <= 0) this.state = 'move'; return; }
@@ -191,6 +196,7 @@ export class Unit {
     b.draw(ctx, v);
     if (this.shield > 0) D.ellipse(ctx, v, this.x, this.y - 6, 8, 9, this.mem.shieldColor || '#d6a8ff', 0.5 + Math.sin(this.B.time * 6) * 0.15, 0.8);
     if (this.frozenT > 0) { D.rect(ctx, v, this.x - 7, this.y - 13, 14, 13, '#b3e6f6', 0.45); D.rect(ctx, v, this.x - 6, this.y - 12, 2, 10, '#eafcff', 0.6); }
+    if (this.mem.stunT > 0) { const t = this.B.time * 6, hy = this.y - b.s.frameHeight - 4; for (let i = 0; i < 3; i++) { const a = t + (i * Math.PI * 2) / 3; D.rect(ctx, v, this.x + Math.cos(a) * 5 - 0.5, hy + Math.sin(a) * 1.5, 1, 1, this.mem.stunC || '#a65ae0'); } }
     if (this.taunt > 0) D.ellipse(ctx, v, this.x, this.y, 9, 3, '#ff5a5a', 0.5 + Math.sin(this.B.time * 8) * 0.2, 0.7);
     // 체력 바 (닳았을 때만)
     if (this.hp < this.maxHp) {

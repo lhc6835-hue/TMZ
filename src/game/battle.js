@@ -190,6 +190,7 @@ export class Battle {
   killUnit(u, eaten) {
     if (u.dead) return;
     if (u.kit.onFatal && u.kit.onFatal(u, this)) return; // 죽음을 버티는 기술
+    if (u.mem.guard) { const g = u.mem.guard; u.mem.guard = null; if (g(u, this)) return; } // 다른 좀비가 걸어 준 보호(축복 등)
     u.dead = true; u.hp = 0; u.cancelAct(); this.stats.deaths++;
     if (u.card) this.fallen.push(u.card);
     const b = u.body; b.pose({ sy: 0.45, sx: 1.25, rot: -0.35, lean: -0.2 }, 90, 9);
@@ -393,7 +394,7 @@ export class Battle {
     if (sel) D.ellipse(ctx, v, NECRO.x, NECRO.y, NECRO.r, NECRO.r / 1.6, '#4ac8b8', 0.08);
     for (const h of this.hazards) drawHazard(ctx, v, h, this.time);
     for (const w of this.warns) drawWarn(ctx, v, w, this);
-    for (const e of this.effects) if (e.layer === 'back') e.draw(ctx, v, e.t, e);
+    for (const e of this.effects) if (e.layer === 'back' && e.draw) e.draw(ctx, v, e.t, e);
     const ents = [];
     for (const u of this.units) ents.push({ y: u.y, d: () => u.draw(ctx, v) });
     for (const ob of this.objects) if (ob.draw) ents.push({ y: ob.y, d: () => ob.draw(ctx, v, ob) });
@@ -406,7 +407,7 @@ export class Battle {
       if (p.trail && p.hist.length > 1) D.poly(ctx, v, p.hist, p.trail.c || '#fff', p.trail.w || 1, p.trail.a ?? 0.5);
       if (p.draw) p.draw(ctx, v, p);
     }
-    for (const e of this.effects) if (e.layer !== 'back') e.draw(ctx, v, e.t, e);
+    for (const e of this.effects) if (e.layer !== 'back' && e.draw) e.draw(ctx, v, e.t, e);
     this.fx.draw(ctx, v);
     if (this.screenFlash) { const f = this.screenFlash; ctx.globalAlpha = f.a * (f.t / f.max); ctx.fillStyle = f.color; ctx.fillRect(0, 0, FIELD.W * S, FIELD.H * S); ctx.globalAlpha = 1; }
   }
@@ -489,7 +490,7 @@ export function paintBackground(rg, seed = 1) {
     g.fillRect(x, y, 1 + Math.floor(hash2(i, 4, seed) * 3), 1);
   }
   // 지역 소품
-  const P = { grave: drawGrave, reed: drawReed, rock: drawRockProp };
+  const P = { grave: drawGrave, reed: drawReed, rock: drawRockProp, ruin: drawRuin, brazier: drawBrazier, coral: drawCoral, crate: drawCrate, pillar: drawPillar };
   for (let i = 0; i < 6; i++) { const x = 20 + i * 52 + hash2(i, 5, seed) * 20; P[rg.prop]?.(g, x, 106 + hash2(i, 6, seed) * 6, gr, sky); }
   return c;
 }
@@ -500,3 +501,8 @@ function shade(hexs, k) {
 function drawGrave(g, x, y, gr) { g.fillStyle = '#5a6478'; g.fillRect(x, y - 9, 6, 9); g.fillRect(x + 1, y - 10, 4, 1); g.fillStyle = '#8a94a8'; g.fillRect(x, y - 9, 1, 9); g.fillStyle = '#e8f0f8'; g.fillRect(x, y - 10, 6, 1); }
 function drawReed(g, x, y) { g.fillStyle = '#2a3a1c'; for (let i = 0; i < 5; i++) g.fillRect(x + i * 2, y - 6 - (i % 3) * 3, 1, 6 + (i % 3) * 3); g.fillStyle = '#6a5a2a'; g.fillRect(x + 4, y - 13, 1, 3); }
 function drawRockProp(g, x, y) { g.fillStyle = '#2a1e1c'; g.fillRect(x, y - 5, 9, 5); g.fillRect(x + 2, y - 7, 5, 2); g.fillStyle = '#ff7a2a'; g.fillRect(x + 3, y - 4, 1, 3); }
+function drawRuin(g, x, y) { g.fillStyle = '#2a2430'; g.fillRect(x, y - 14, 5, 14); g.fillRect(x + 5, y - 9, 2, 9); g.fillStyle = '#4a4458'; g.fillRect(x, y - 14, 1, 14); g.fillStyle = '#5a1a2a'; g.fillRect(x + 1, y - 13, 3, 5); g.fillRect(x + 2, y - 8, 1, 2); }
+function drawBrazier(g, x, y) { g.fillStyle = '#2a1810'; g.fillRect(x + 2, y - 6, 1, 6); g.fillRect(x + 5, y - 6, 1, 6); g.fillRect(x, y - 8, 8, 2); g.fillStyle = '#d23226'; g.fillRect(x + 1, y - 10, 6, 2); g.fillStyle = '#fe9f30'; g.fillRect(x + 2, y - 12, 4, 2); g.fillStyle = '#fefd83'; g.fillRect(x + 3, y - 13, 2, 1); }
+function drawCoral(g, x, y) { g.fillStyle = '#4f1675'; g.fillRect(x + 3, y - 9, 2, 9); g.fillRect(x, y - 6, 3, 1); g.fillRect(x, y - 9, 1, 3); g.fillRect(x + 5, y - 5, 3, 1); g.fillRect(x + 7, y - 8, 1, 3); g.fillStyle = '#cb69e6'; g.fillRect(x + 3, y - 10, 1, 1); g.fillRect(x, y - 10, 1, 1); g.fillRect(x + 7, y - 9, 1, 1); }
+function drawCrate(g, x, y) { g.fillStyle = '#3a3026'; g.fillRect(x, y - 7, 8, 7); g.fillStyle = '#5a4a36'; g.fillRect(x, y - 7, 8, 1); g.fillRect(x, y - 4, 8, 1); g.fillStyle = '#1283a8'; g.fillRect(x + 10, y - 12, 2, 12); g.fillRect(x + 8, y - 12, 6, 1); g.fillStyle = '#7a4a2a'; g.fillRect(x + 10, y - 6, 2, 1); }
+function drawPillar(g, x, y) { g.fillStyle = '#7b5703'; g.fillRect(x + 1, y - 16, 5, 16); g.fillStyle = '#b4800f'; g.fillRect(x, y - 17, 7, 2); g.fillRect(x, y - 2, 7, 2); g.fillStyle = '#e6b02d'; g.fillRect(x + 1, y - 16, 1, 14); }

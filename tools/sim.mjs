@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Battle } from '../src/game/battle.js';
 import { ROSTER } from '../src/data/roster.js';
 import { KITS } from '../src/data/kits.js';
+import { REGIONS } from '../src/data/bosses.js';
 
 const catalog = JSON.parse(readFileSync(new URL('../assets/zombies/catalog.json', import.meta.url)));
 const sprites = { byNo: Object.fromEntries(catalog.map((z) => [z.no, { ...z, frames: z.rects.map(() => ({})), ax: z.anchor.x, ay: z.anchor.y + 1 }])) };
@@ -13,8 +14,9 @@ let seed = 1; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 21474836
 
 const N = +(process.argv[2] || 6);
 const used = {}, skillUsed = {};
-for (const reg of ['frost', 'mire', 'crater']) for (let run = 0; run < N; run++) {
-  const pool = Object.keys(KITS).map(Number);
+const REGS = process.env.REG ? process.env.REG.split(',') : REGIONS.filter((r) => !r.locked).map((r) => r.id);
+for (const reg of REGS) for (let run = 0; run < N; run++) {
+  const pool = process.env.POOL ? (([a, b]) => Object.keys(KITS).map(Number).filter((n) => n >= a && n <= b))(process.env.POOL.split("-").map(Number)) : Object.keys(KITS).map(Number);
   const deck = []; while (deck.length < 6) { const n = pool[Math.floor(rnd() * pool.length)]; if (!deck.find((d) => d.no === n)) deck.push({ no: n, lv: +(process.env.LV || 1), star: 1 }); }
   const B = new Battle({ region: reg, diff: 0, deck, sprites, catalog, onEnd() {} });
   const origSkill = {};
