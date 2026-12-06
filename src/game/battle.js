@@ -1,0 +1,445 @@
+// 전투 한 판. 로직(update)과 그리기(render)를 분리해 Node에서도 시뮬레이션할 수 있다.
+import { Boss } from './boss.js';
+import { Unit } from './unit.js';
+import { Body } from './body.js';
+import { KITS } from '../data/kits.js';
+import { REGIONS, diffScale } from '../data/bosses.js';
+import { GRADES, ROSTER } from '../data/roster.js';
+import { Fx } from '../core/fx.js';
+import { R, clamp, lerp, TAU, noise1, hash2 } from '../core/math.js';
+import { RAMP, GRADE_HEX } from '../core/color.js';
+import { sfx } from '../core/audio.js';
+import * as D from '../core/draw.js';
+
+export const FIELD = { y0: 114, y1: 168, W: 320, H: 180 };
+export const NECRO = { x: 38, y: 142, r: 48 };
+const ELEM_RAMP = { phys: RAMP.bone, fire: RAMP.fire, ice: RAMP.ice, poison: RAMP.poison, shock: RAMP.shock, dark: RAMP.dark, holy: RAMP.holy, earth: RAMP.earth, water: RAMP.water };
+const ELEM_NUM = { phys: '#ffffff', fire: '#ffb070', ice: '#bfe8ff', poison: '#a8e64a', shock: '#fff27a', dark: '#d6a8ff', holy: '#fff6c0', earth: '#e8c890', water: '#9ad6ff' };
+export const MAX_UNITS = 12;
+
+export class Battle {
+  constructor(o) {
+    this.o = o;
+    this.region = REGIONS.find((r) => r.id === o.region);
+    this.diff = o.diff || 0;
+    this.scale = diffScale(this.diff);
+    this.sprites = o.sprites; this.catalog = o.catalog;
+    this.time = 0; this.freezeT = 0; this.slowT = 0; this.speed = 1;
+    this.mana = 5; this.manaMax = 10; this.manaRegen = 0.7 * (1 + Math.min(0.3, (o.acctLv || 1) * 0.01));
+    this.units = []; this.projs = []; this.effects = []; this.warns = []; this.hazards = []; this.objects = []; this.timers = [];
+    this.fx = new Fx(11);
+    this.shakeAmp = 0; this.shakeT = 0; this.screenFlash = null;
+    this.critAllT = 0; this.syn = {}; this.synT = 0; this.dotT = 0;
+    this.stats = { damage: 0, summons: 0, skills: 0, deaths: 0, maxHit: 0, groggy: 0 };
+    this.necro = { x: NECRO.x, y: NECRO.y, hp: 100, maxHp: 100, body: o.necroSprite ? new Body(o.necroSprite, NECRO.x, NECRO.y) : null };
+    this.deck = (o.deck || []).map((d) => {
+      const r = ROSTER[d.no];
+      return { ...d, cost: r[3], cdMax: r[4], cd: 0 };
+    });
+    this.boss = new Boss(this.region, this.diff, this, o.bossSprite);
+    this.state = 'intro'; this.introT = 1.6; this.endT = 0; this.result = null;
+    this.selected = -1;
+    this.bg = o.bgCanvas || null;
+  }
+
+  gradeColor(g) { return GRADE_HEX[g]; }
+  after(t, fn) { this.timers.push({ t, fn }); }
+  shake(a) { this.shakeAmp = Math.min(5, this.shakeAmp + a); }
+  freeze(t) { this.freezeT = Math.max(this.freezeT, t); }
+  flashScreen(color = '#ffffff', t = 0.12, a = 0.8) { this.screenFlash = { color, t, max: t, a }; }
+  effect(e) { e.t = 0; this.effects.push(e); return e; }
+  allies(x, y, r) { return this.units.filter((u) => !u.dead && Math.hypot(u.x - x, (u.y - y) * 1.6) <= r); }
+
+  // ── 소환 ──
+  canSummon(i) {
+    const c = this.deck[i]; if (!c) return false;
+    return this.state === 'fight' && c.cd <= 0 && this.mana >= c.cost && this.units.filter((u) => !u.dead).length < MAX_UNITS;
+  }
+  clampSummon(x, y) {
+    let dx = x - NECRO.x, dy = (y - NECRO.y) * 1.6; const d = Math.hypot(dx, dy);
+    if (d > NECRO.r) { dx *= NECRO.r / d; dy *= NECRO.r / d; }
+    return { x: clamp(NECRO.x + dx, 8, 120), y: clamp(NECRO.y + dy / 1.6, FIELD.y0, FIELD.y1) };
+  }
+  summon(i, x, y) {
+    if (!this.canSummon(i)) { sfx('deny'); return null; }
+    const c = this.deck[i]; const p = this.clampSummon(x, y);
+    this.mana -= c.cost; c.cd = c.cdMax;
+    const kit = KITS[c.no] || {};
+    const u = new Unit(this, c.no, p.x, p.y, c, kit);
+    this.units.push(u); this.stats.summons++;
+    // 흙을 뚫고 솟아오른다: 납작하게 시작해서 길게 늘어났다 착지
+    const b = u.body; b.ch.sy.set(0.2); b.ch.sx.set(1.35); b.ch.oy.set(-6); b.pose({}, 160, 9); b.kick('sy', 8); b.kick('oy', 40);
+    this.fx.debris(p.x, p.y, 9, { ramp: RAMP.earth, max: 70 }); this.fx.puff(p.x, p.y, 6, { speed: 14, color: '#5a4848', hi: '#8a7470' });
+    this.fx.light(p.x, p.y - 4, 16, GRADE_HEX[u.grade], 0.6);
+    this.fx.ring(p.x, p.y, 12, GRADE_HEX[u.grade], 0.4, 1);
+    if (this.necro.body) { const nb = this.necro.body; nb.act([[0, { sy: 1.12, sx: 0.92, lean: 0.12, oy: 1 }, 300, 14], [0.18, {}, 120, 10]]); }
+    sfx('summon');
+    return u;
+  }
+
+  // ── 피해 ──
+  damage(src, amount, o = {}) {
+    const bs = this.boss; if (!bs || bs.dead) return 0;
+    const elem = o.elem || 'phys';
+    let dmg = amount * (o.mult ?? 1), tag = '';
+    if (this.region.weak?.includes(elem)) { dmg *= 1.5; tag = '!'; }
+    if (this.region.resist?.includes(elem)) dmg *= 0.5;
+    const st = bs.st;
+    if (elem === 'shock' && st.wet) { dmg *= 2; tag = '!!'; }
+    let def = bs.defense - (st.rot ? st.rot.n * 0.02 : 0) - (st.armor ? st.armor.n * 0.04 : 0) - (st.melt ? st.melt.v : 0);
+    dmg *= 1 - clamp(def, -0.3, 0.8);
+    if (st.vuln) dmg *= 1 + st.vuln.v;
+    if (bs.groggyT > 0) dmg *= 1.5;
+    if (bs.coreT > 0) dmg *= 1.5;
+    if (src && o.skill && this.syn['원소']) dmg *= 1.2;
+    let crit = !!o.crit;
+    if (src && !o.dot && !crit) crit = R.chance(src.crit + (this.critAllT > 0 ? 1 : 0));
+    if (crit) dmg *= 1.75;
+    if (bs.shield > 0) {
+      const sh = dmg * (elem === 'fire' ? 2 : 1);
+      bs.shield -= sh;
+      if (bs.shield <= 0) { dmg = (-bs.shield / (elem === 'fire' ? 2 : 1)) * 0.6; bs.shield = 0; this.fx.number(bs.x, bs.y - 50, '갑주 파괴!', { color: '#bfe8ff', big: true }); sfx('ice'); bs.addStagger(30); this.fx.debris(bs.x, bs.y - 20, 18, { ramp: RAMP.ice }); }
+      else dmg *= 0.0;
+    }
+    bs.hp -= dmg;
+    if (bs.heldUnit) bs.held.dmg += dmg;
+    this.stats.damage += dmg; this.stats.maxHit = Math.max(this.stats.maxHit, dmg);
+    const x = o.x ?? bs.frontX + 2, y = o.y ?? bs.y - 16;
+    if (!o.dot) {
+      const power = clamp(o.power ?? 0.4, 0, 1.5) * (crit ? 1.3 : 1);
+      bs.hit(power);
+      if (!o.noFx) {
+        const ramp = ELEM_RAMP[elem] || RAMP.fire;
+        this.fx.sparks(x, y, Math.round(4 + power * 8), { dir: Math.PI + (src ? 0 : 0), spread: 1.3, ramp, fy: bs.y + 2 });
+        this.fx.flashStar(x, y, 3 + power * 5);
+        this.fx.light(x, y, 10 + power * 12, ramp[ramp.length - 2], 0.6);
+      }
+      if (o.heavy || crit) this.freeze(o.heavy ? 0.06 + power * 0.05 : 0.035);
+      this.shake(power * (crit ? 1.6 : 1));
+      sfx(power > 0.9 ? 'heavy' : 'hit', power);
+      bs.addStagger(o.stagger ?? power * 5);
+    }
+    if (!o.noNumber && (dmg >= 1 || bs.shield > 0)) {
+      const txt = bs.shield > 0 && dmg === 0 ? '흡수' : Math.round(dmg) + tag;
+      this.fx.number(x, y - 6, txt, { color: crit ? '#ffe14a' : o.dot ? (o.color || '#c8c8c8') : ELEM_NUM[elem], big: crit || dmg > 120, life: o.dot ? 0.6 : 0.8 });
+    }
+    if (bs.hp <= 0 && !bs.dead) this.bossDie();
+    return dmg;
+  }
+  status(name, o = {}) {
+    const st = this.boss.st, s = st[name];
+    const MAX = { burn: 3, poison: 10, bleed: 5, chill: 5, rot: 10, armor: 5 };
+    if (name === 'burn' && st.wet) return;
+    if (name === 'wet') delete st.burn;
+    if (MAX[name]) {
+      const add = (o.n ?? 1) * (name === 'chill' && st.wet ? 2 : 1);
+      if (s) { s.n = Math.min(MAX[name], s.n + add); s.t = Math.max(s.t, o.t ?? 4); s.dps = Math.max(s.dps || 0, o.dps || 0); }
+      else st[name] = { n: Math.min(MAX[name], add), t: o.t ?? 4, dps: o.dps || 0 };
+      if (name === 'chill' && st.chill.n >= 5 && !st.frozenImm) {
+        st.frozen = { t: o.freeze ?? 1.5 }; st.frozenImm = { t: 4.5 }; delete st.chill;
+        this.fx.number(this.boss.x, this.boss.y - 48, '빙결!', { color: '#bfe8ff', big: true }); sfx('ice'); this.boss.addStagger(20);
+      }
+    } else {
+      st[name] = { v: Math.max(s?.v || 0, o.v ?? 0.2), t: Math.max(s?.t || 0, o.t ?? 4) };
+    }
+  }
+
+  // ── 투사체 ──
+  shoot(u, o) {
+    const c = this.boss.contact(u.y);
+    const sx = u.x + (o.ox ?? 5), sy = u.y - (o.oy ?? 8);
+    const d = Math.hypot(c.x - sx, c.y - sy);
+    return this.lob({ x: sx, y: sy, tx: c.x + (o.dx ?? 0), ty: c.y + (o.dy ?? 0), t: o.t ?? d / (o.speed ?? 160), h: o.h ?? 0, draw: o.draw, trail: o.trail, spin: o.spin, onLand: o.onHit, owner: u });
+  }
+  lob(o) { const p = { ...o, age: 0, px: o.x, py: o.y, hist: [] }; p.x0 = o.x; p.y0 = o.y; this.projs.push(p); return p; }
+
+  // ── 보스 공격 처리 ──
+  warn(owner, z) { const w = { ...z, owner, t: 0 }; this.warns.push(w); return w; }
+  cancelWarns(owner) { this.warns = this.warns.filter((w) => w.owner !== owner); }
+  hazard(h) { h.t = 0; this.hazards.push(h); return h; }
+  inZone(z, x, y) {
+    if (z.shape === 'circle') { const dx = (x - z.x) / z.r, dy = (y - z.y) / (z.r * 0.5); return dx * dx + dy * dy <= 1; }
+    return x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1;
+  }
+  zoneHit(z, dmg, o = {}) {
+    dmg *= this.boss.atkMult;
+    // 바리케이드가 장판 안에 있으면 대신 맞는다
+    const wall = this.objects.find((ob) => ob.absorb && !ob.dead && this.inZone(z, ob.x, ob.y));
+    if (wall) { wall.hp -= dmg; wall.hitT = 0.12; this.fx.number(wall.x, wall.y - 14, Math.round(dmg), { color: '#ffb070' }); if (wall.hp <= 0) wall.dead = true; return; }
+    const guard = this.units.find((u) => !u.dead && u.mem.wallT > 0);
+    for (const u of this.units) {
+      if (u.dead || !this.inZone(z, u.x, u.y)) continue;
+      let d = dmg;
+      if (guard && guard !== u && u.x < guard.x && Math.abs(u.y - guard.y) < 22) d *= 0.5;
+      u.takeHit(d, o);
+    }
+    if (o.necro !== false && this.inZone(z, this.necro.x, this.necro.y) && o.necro) this.hurtNecro(dmg * 0.4);
+  }
+  hurtNecro(d) {
+    const n = this.necro; n.hp = Math.max(0, n.hp - d);
+    if (n.body) { n.body.flash(); n.body.stop(0.08); n.body.kick('ox', -40); n.body.kick('sx', 2); }
+    this.fx.number(n.x, n.y - 20, Math.round(d), { color: '#ff5a5a', big: true });
+    this.flashScreen('#ff3040', 0.25, 0.25); this.shake(2);
+    if (n.hp <= 0) this.end(false);
+  }
+  killUnit(u, eaten) {
+    if (u.dead) return;
+    if (u.kit.onFatal && u.kit.onFatal(u, this)) return; // 죽음을 버티는 기술
+    u.dead = true; u.hp = 0; u.cancelAct(); this.stats.deaths++;
+    const b = u.body; b.pose({ sy: 0.45, sx: 1.25, rot: -0.35, lean: -0.2 }, 90, 9);
+    sfx('death');
+    if (!eaten) {
+      // 혼불이 묘지기에게 돌아가 마나 0.5
+      const sx = u.x, sy = u.y - 6;
+      this.effect({ dur: 0.9, draw: (ctx, v, t) => {
+        const k = t / 0.9, x = lerp(sx, this.necro.x, k * k), y = lerp(sy, this.necro.y - 14, k) - Math.sin(k * Math.PI) * 24;
+        D.disc(ctx, v, x, y, 1.6, '#a0ffe8'); D.glow(ctx, v, x, y, 7, '#4ac8b8', 0.7);
+        D.disc(ctx, v, lerp(sx, this.necro.x, Math.max(0, k - 0.08) ** 2), lerp(sy, this.necro.y - 14, k - 0.08) - Math.sin(Math.max(0, k - 0.08) * Math.PI) * 24, 1, '#4ac8b8', 0.6);
+      } });
+      this.after(0.9, () => { this.mana = Math.min(this.manaMax, this.mana + 0.5); });
+      this.fx.puff(u.x, u.y - 4, 5, { color: '#3a2c38', hi: '#6a5a68', rise: 10 });
+    }
+  }
+  onGroggy() {
+    this.stats.groggy++;
+    this.freeze(0.18); this.shake(4); this.flashScreen('#ffffff', 0.1, 0.5);
+    this.mana = Math.min(this.manaMax, this.mana + 2);
+    this.fx.number(this.boss.x, this.boss.y - 52, '경직!', { color: '#a0ffe8', big: true });
+    sfx('stagger');
+  }
+  bossDie() {
+    const bs = this.boss; bs.dead = true; bs.hp = 0; bs.cancel?.();
+    this.freeze(0.3); this.slowT = 1.4; this.shake(5); this.flashScreen('#ffffff', 0.18, 0.9);
+    sfx('boom');
+    for (let i = 0; i < 6; i++) this.after(0.2 + i * 0.22, () => {
+      const x = bs.x + R.range(-14, 14), y = bs.y - R.range(4, bs.top);
+      this.fx.sparks(x, y, 14, { ramp: RAMP.holy }); this.fx.light(x, y, 26, '#fff0a0', 0.9); sfx('boom'); this.shake(2);
+    });
+    this.after(1.6, () => {
+      // 해 조각이 떠오른다
+      this.effect({ dur: 1.4, draw: (ctx, v, t) => { const y = bs.y - 30 - t * 20; D.disc(ctx, v, bs.x, y, 3, '#fffde8'); D.glow(ctx, v, bs.x, y, 30, '#ffe27a', 0.9 - t * 0.4); } });
+    });
+    this.after(3.0, () => this.end(true));
+  }
+  end(win) {
+    if (this.result) return;
+    const n = this.necro;
+    const stars = win ? 1 + (this.time <= 90 ? 1 : 0) + (n.hp >= n.maxHp * 0.5 ? 1 : 0) : 0;
+    this.result = { win, stars, time: this.time, stats: this.stats, region: this.region.id, diff: this.diff };
+    this.state = 'end';
+    if (this.o.onEnd) this.o.onEnd(this.result);
+  }
+
+  // ── 진행 ──
+  update(rdt) {
+    let dt = rdt * this.speed;
+    this.shakeT += rdt; this.shakeAmp = Math.max(0, this.shakeAmp - rdt * 8);
+    if (this.screenFlash) { this.screenFlash.t -= rdt; if (this.screenFlash.t <= 0) this.screenFlash = null; }
+    if (this.freezeT > 0) { this.freezeT -= rdt; return; }
+    if (this.slowT > 0) { this.slowT -= rdt; dt *= 0.3; }
+    if (this.state === 'intro') {
+      this.introT -= dt; this.boss.t += dt;
+      for (const n in this.boss.ch) this.boss.ch[n].update(dt);
+      if (this.necro.body) this.necro.body.update(dt);
+      if (this.introT <= 0) this.state = 'fight';
+      return;
+    }
+    if (this.state === 'fight') {
+      this.time += dt;
+      this.mana = Math.min(this.manaMax, this.mana + this.manaRegen * dt);
+      for (const c of this.deck) c.cd = Math.max(0, c.cd - dt);
+      if (this.time >= 180 && !this.boss.dead) this.end(false);
+    }
+    if (this.critAllT > 0) this.critAllT -= dt;
+    // 시너지 (같은 계열 3마리 이상)
+    this.synT -= dt;
+    if (this.synT <= 0) {
+      this.synT = 0.5; const cnt = {};
+      for (const u of this.units) if (!u.dead && u.state !== 'spawn') cnt[u.cat] = (cnt[u.cat] || 0) + 1;
+      this.syn = {}; for (const k in cnt) if (cnt[k] >= 3) this.syn[k] = cnt[k];
+    }
+    // 지속 피해 틱
+    this.dotT -= dt;
+    if (this.dotT <= 0 && !this.boss.dead) {
+      this.dotT = 0.5; const st = this.boss.st, base = 6 * this.scale.atk;
+      if (st.burn) this.damage(null, st.burn.n * (st.burn.dps || base) * 0.5, { dot: true, elem: 'fire', color: '#ff9a50' });
+      if (st.poison) this.damage(null, st.poison.n * (st.poison.dps || base * 0.5) * 0.5, { dot: true, elem: 'poison', color: '#a8e64a' });
+      if (st.bleed) this.damage(null, st.bleed.n * (st.bleed.dps || base * 0.6) * 0.5 * (this.boss.keys ? 2 : 1), { dot: true, elem: 'phys', color: '#ff5a6a' });
+      if (st.burn && Math.random() < 0.8) this.fx.puff(this.boss.x + R.range(-10, 10), this.boss.y - R.range(8, 30), 1, { color: '#c2361a', hi: '#ffae3a', rise: 20, alpha: 0.6, size: 2 });
+      if (st.poison) this.fx.puff(this.boss.x + R.range(-12, 12), this.boss.y - R.range(4, 26), 1, { color: '#3f7a1c', hi: '#a8e64a', rise: 8, alpha: 0.5, size: 1.6 });
+      if (st.wet) this.fx.sparks(this.boss.x + R.range(-12, 12), this.boss.y - R.range(10, 30), 1, { ramp: RAMP.water, dir: Math.PI / 2, spread: 0.2, min: 5, max: 20, up: 0, fy: this.boss.y });
+    }
+    for (const tm of this.timers) tm.t -= dt;
+    const due = this.timers.filter((t) => t.t <= 0); this.timers = this.timers.filter((t) => t.t > 0);
+    for (const t of due) t.fn();
+    this.boss.update(dt);
+    for (const u of this.units) u.update(dt);
+    this.units = this.units.filter((u) => !(u.dead && u.deathT > 0.8));
+    if (this.necro.body) this.necro.body.update(dt);
+    for (const p of this.projs) {
+      p.age += dt; const u = clamp(p.age / p.t);
+      p.px = p.x; p.py = p.y;
+      p.x = lerp(p.x0, p.tx, u); p.y = lerp(p.y0, p.ty, u) - Math.sin(u * Math.PI) * (p.h || 0);
+      if (p.trail) { p.hist.push([p.x, p.y]); if (p.hist.length > (p.trail.len || 6)) p.hist.shift(); }
+      if (u >= 1 && !p.done) { p.done = true; if (p.onLand) p.onLand(p); }
+    }
+    this.projs = this.projs.filter((p) => !p.done);
+    for (const w of this.warns) { w.t += dt; if (w.t >= w.dur) { w.done = true; if (w.onFire) w.onFire(w); } }
+    this.warns = this.warns.filter((w) => !w.done);
+    for (const h of this.hazards) {
+      h.t += dt;
+      if (h.tick) for (const u of this.units) if (!u.dead && this.inZone(h, u.x, u.y)) h.tick(u, dt);
+      if (h.ally) h.ally(dt, h);
+    }
+    this.hazards = this.hazards.filter((h) => h.t < h.dur);
+    for (const e of this.effects) { e.t += dt; if (e.update) e.update(e, dt); }
+    this.effects = this.effects.filter((e) => e.t < e.dur);
+    for (const ob of this.objects) { ob.t = (ob.t || 0) + dt; ob.hitT = Math.max(0, (ob.hitT || 0) - dt); if (ob.t >= ob.dur) ob.dead = true; if (ob.update) ob.update(ob, dt); }
+    this.objects = this.objects.filter((o) => !o.dead);
+    this.fx.update(dt);
+  }
+
+  // ── 그리기 ──
+  render(ctx, v) {
+    const S = v.S;
+    if (this.bg) { ctx.drawImage(this.bg, 0, 0, FIELD.W * S, FIELD.H * S); }
+    drawFog(ctx, v, this.region, this.shakeT);
+    // 소환진
+    const sel = this.selected >= 0 && this.deck[this.selected];
+    const pulse = 0.5 + Math.sin(this.shakeT * 4) * 0.2;
+    D.ellipse(ctx, v, NECRO.x, NECRO.y, NECRO.r, NECRO.r / 1.6, sel ? '#a0ffe8' : '#4ac8b8', sel ? 0.55 * pulse + 0.2 : 0.18, 0.8);
+    if (sel) D.ellipse(ctx, v, NECRO.x, NECRO.y, NECRO.r, NECRO.r / 1.6, '#4ac8b8', 0.08);
+    for (const h of this.hazards) drawHazard(ctx, v, h, this.time);
+    for (const w of this.warns) drawWarn(ctx, v, w, this);
+    for (const e of this.effects) if (e.layer === 'back') e.draw(ctx, v, e.t, e);
+    const ents = [];
+    for (const u of this.units) ents.push({ y: u.y, d: () => u.draw(ctx, v) });
+    for (const ob of this.objects) if (ob.draw) ents.push({ y: ob.y, d: () => ob.draw(ctx, v, ob) });
+    ents.push({ y: this.boss.y, d: () => this.boss.draw(ctx, v) });
+    if (this.necro.body) ents.push({ y: this.necro.y, d: () => { this.necro.body.draw(ctx, v); drawLantern(ctx, v, this.necro, this.shakeT); } });
+    ents.sort((a, b) => a.y - b.y);
+    for (const e of ents) e.d();
+    for (const p of this.projs) {
+      if (p.trail && p.hist.length > 1) D.poly(ctx, v, p.hist, p.trail.c || '#fff', p.trail.w || 1, p.trail.a ?? 0.5);
+      if (p.draw) p.draw(ctx, v, p);
+    }
+    for (const e of this.effects) if (e.layer !== 'back') e.draw(ctx, v, e.t, e);
+    this.fx.draw(ctx, v);
+    if (this.screenFlash) { const f = this.screenFlash; ctx.globalAlpha = f.a * (f.t / f.max); ctx.fillStyle = f.color; ctx.fillRect(0, 0, FIELD.W * S, FIELD.H * S); ctx.globalAlpha = 1; }
+  }
+  shakeOffset() {
+    return { x: noise1(this.shakeT * 28, 3) * this.shakeAmp, y: noise1(this.shakeT * 28, 7) * this.shakeAmp * 0.7 };
+  }
+}
+
+function drawWarn(ctx, v, w, B) {
+  const u = clamp(w.t / w.dur), blink = 0.55 + Math.sin(w.t * (10 + u * 18)) * 0.25;
+  const col = w.faint ? '#ff9a50' : '#ff4a4a';
+  if (w.shape === 'circle') {
+    D.ellipse(ctx, v, w.x, w.y, w.r, w.r * 0.5, col, blink, 0.9);
+    D.ellipse(ctx, v, w.x, w.y, w.r * u, w.r * 0.5 * u, col, w.faint ? 0.1 : 0.22);
+  } else {
+    const wd = w.x1 - w.x0, ht = w.y1 - w.y0;
+    ctx.globalAlpha = blink; ctx.strokeStyle = col; ctx.lineWidth = 0.9 * v.S;
+    ctx.strokeRect(D.X(v, w.x0), D.Y(v, w.y0), wd * v.S, ht * v.S); ctx.globalAlpha = 1;
+    D.rect(ctx, v, w.x1 - wd * u, w.y0, wd * u, ht, col, w.faint ? 0.08 : 0.2);
+  }
+}
+function drawHazard(ctx, v, h, time) {
+  const fade = Math.min(1, h.t / 0.2) * Math.min(1, (h.dur - h.t) / 0.5);
+  if (h.draw) { h.draw(ctx, v, h, fade); return; }
+  if (h.shape === 'circle') {
+    D.ellipse(ctx, v, h.x, h.y, h.r, h.r * 0.5, h.color, 0.35 * fade);
+    D.ellipse(ctx, v, h.x, h.y, h.r * 0.7, h.r * 0.35, h.color, 0.3 * fade);
+    if (h.fire) D.glow(ctx, v, h.x, h.y, h.r * 1.4, h.color, 0.3 * fade);
+    for (let i = 0; i < 3; i++) { const a = time * 2 + i * 2.1; D.disc(ctx, v, h.x + Math.cos(a) * h.r * 0.5, h.y + Math.sin(a) * h.r * 0.2, 0.8, '#ffffff', 0.4 * fade); }
+  } else {
+    D.rect(ctx, v, h.x0, h.y0, h.x1 - h.x0, h.y1 - h.y0, h.color, 0.32 * fade);
+    if (h.fire) for (let x = h.x0; x < h.x1; x += 8) D.glow(ctx, v, x + 4, (h.y0 + h.y1) / 2, 7, h.color, 0.25 * fade * (0.7 + Math.sin(time * 6 + x) * 0.3));
+  }
+}
+function drawFog(ctx, v, rg, t) {
+  // 천천히 흘러가는 반투명 안개 띠
+  for (let i = 0; i < 7; i++) {
+    const x = ((i * 61 + t * (4 + i)) % 380) - 30, y = 112 + (i % 3) * 22 + Math.sin(t * 0.4 + i) * 3;
+    D.ellipse(ctx, v, x, y, 34, 4, rg.fog, 0.06);
+  }
+}
+function drawLantern(ctx, v, n, t) {
+  const fl = 0.75 + noise1(t * 6, 9) * 0.2;
+  D.glow(ctx, v, n.x + 6, n.y - 12, 26 * fl, '#4ac8b8', 0.35);
+  D.glow(ctx, v, n.x + 6, n.y - 12, 6, '#a0ffe8', 0.8);
+}
+
+// 배경을 월드 해상도로 한 번 그려 둔다(정적).
+export function paintBackground(rg, seed = 1) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = FIELD.W; c.height = FIELD.H;
+  const g = c.getContext('2d');
+  const sky = rg.sky, gr = rg.ground;
+  const bands = [0, 30, 58, 82, 100];
+  sky.forEach((col, i) => { g.fillStyle = col; g.fillRect(0, bands[i], 320, bands[i + 1] - bands[i]); });
+  // 지평선에 걸린 해 (영원한 황혼)
+  g.fillStyle = '#ffcf7a'; g.globalAlpha = 0.25; g.beginPath(); g.arc(200, 104, 34, 0, TAU); g.fill();
+  g.globalAlpha = 0.6; g.beginPath(); g.arc(200, 104, 18, 0, TAU); g.fill(); g.globalAlpha = 1;
+  g.fillStyle = '#fff2c8'; g.beginPath(); g.arc(200, 104, 10, 0, TAU); g.fill();
+  // 먼 실루엣
+  g.fillStyle = shade(sky[1], 0.7);
+  for (let x = 0; x < 320; x += 1) { const h = 8 + noise1(x * 0.04, seed) * 6 + noise1(x * 0.13, seed + 4) * 2; g.fillRect(x, 100 - h, 1, h + 2); }
+  g.fillStyle = shade(sky[0], 0.8);
+  for (let x = 0; x < 320; x += 1) { const h = 4 + noise1(x * 0.07, seed + 9) * 4; g.fillRect(x, 106 - h, 1, h); }
+  // 땅
+  for (let y = 104; y < 180; y++) {
+    const k = (y - 104) / 76; g.fillStyle = gr[Math.min(gr.length - 1, Math.floor(k * gr.length))]; g.fillRect(0, y, 320, 1);
+  }
+  for (let i = 0; i < 260; i++) {
+    const x = Math.floor(hash2(i, 1, seed) * 320), y = 106 + Math.floor(hash2(i, 2, seed) ** 0.7 * 74);
+    g.fillStyle = hash2(i, 3, seed) < 0.5 ? shade(gr[1], 1.12) : shade(gr[2], 0.85);
+    g.fillRect(x, y, 1 + Math.floor(hash2(i, 4, seed) * 3), 1);
+  }
+  // 지역 소품
+  const P = { grave: drawGrave, reed: drawReed, rock: drawRockProp };
+  for (let i = 0; i < 6; i++) { const x = 20 + i * 52 + hash2(i, 5, seed) * 20; P[rg.prop]?.(g, x, 106 + hash2(i, 6, seed) * 6, gr, sky); }
+  return c;
+}
+function shade(hexs, k) {
+  const n = parseInt(hexs.slice(1), 16), r = Math.min(255, ((n >> 16) & 255) * k), gg = Math.min(255, ((n >> 8) & 255) * k), b = Math.min(255, (n & 255) * k);
+  return `rgb(${r | 0},${gg | 0},${b | 0})`;
+}
+function drawGrave(g, x, y, gr) { g.fillStyle = '#5a6478'; g.fillRect(x, y - 9, 6, 9); g.fillRect(x + 1, y - 10, 4, 1); g.fillStyle = '#8a94a8'; g.fillRect(x, y - 9, 1, 9); g.fillStyle = '#e8f0f8'; g.fillRect(x, y - 10, 6, 1); }
+function drawReed(g, x, y) { g.fillStyle = '#2a3a1c'; for (let i = 0; i < 5; i++) g.fillRect(x + i * 2, y - 6 - (i % 3) * 3, 1, 6 + (i % 3) * 3); g.fillStyle = '#6a5a2a'; g.fillRect(x + 4, y - 13, 1, 3); }
+function drawRockProp(g, x, y) { g.fillStyle = '#2a1e1c'; g.fillRect(x, y - 5, 9, 5); g.fillRect(x + 2, y - 7, 5, 2); g.fillStyle = '#ff7a2a'; g.fillRect(x + 3, y - 4, 1, 3); }
+
+// 묘지기 스프라이트 (직접 그린 픽셀)
+export function makeNecroSprite() {
+  if (typeof document === 'undefined') return null;
+  const A = [
+    '.....aaa.....',
+    '....abbba....',
+    '...abbbbba...',
+    '...abcccba...',
+    '...abdcdba..e',
+    '...abcccba.efe',
+    '....abbba...g',
+    '...aabbbaa..g',
+    '..abbbbbbba.g',
+    '.abbbbhbbbbag',
+    '.abbbhhhbbbag',
+    '..abbbhbbba.g',
+    '..abbbbbbba.g',
+    '..abbbbbbbbag',
+    '.abbbbbbbbbbg',
+    '.aabbbbbbbaag',
+    '..aaa...aaa..',
+  ];
+  const B2 = A.map((r, i) => (i === 15 ? '.aabbbbbbbbag' : i === 16 ? '..aa.....aa..' : i === 4 ? '...abcccba..e' : r));
+  const pal = { a: '#1c1220', b: '#3e2a4a', c: '#120a14', d: '#7af0dc', e: '#a0ffe8', f: '#4ac8b8', g: '#6a4a3a', h: '#8a4ac8' };
+  const frames = [A, B2].map((rows) => {
+    const w = 14, h = rows.length;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    const wc = document.createElement('canvas'); wc.width = w; wc.height = h; const wg = wc.getContext('2d');
+    rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); wg.fillStyle = '#fff'; wg.fillRect(x, y, 1, 1); } }));
+    return { img: c, white: wc };
+  });
+  return { frames, animations: { idle: { frames: [0, 1], ms: [600, 600] }, walk: { frames: [0, 1], ms: [200, 200] }, hit: { frames: [0, 0], ms: [70, 130] } }, frameWidth: 14, frameHeight: 17, ax: 6.5, ay: 17 };
+}

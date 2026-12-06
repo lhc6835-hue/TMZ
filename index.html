@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>망자의 군주 전투 데모</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="css/battle.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">망자의 군주 <small>전투 데모 · 1차 빌드</small></div>
+    <nav class="regions" id="regions"></nav>
+    <div class="tools">
+      <button id="bossOnly" title="좀비 없이 보스 패턴만 반복">보스 모션만</button>
+      <button id="auto" title="카드를 자동으로 소환">자동 소환</button>
+      <button id="speed">×1</button>
+      <button id="deckBtn">덱 바꾸기</button>
+      <button id="restart">다시 시작</button>
+    </div>
+  </header>
+  <main id="stage">
+    <canvas id="view"></canvas>
+    <div class="hud-top">
+      <div class="boss-plate">
+        <div class="boss-name"><span id="bossName"></span><span class="timer" id="timer">0:00</span></div>
+        <div class="bar hp"><i id="hpFill"></i><b id="shieldFill"></b><span id="hpText"></span></div>
+        <div class="bar stagger"><i id="stgFill"></i><span>경직</span></div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="necro-plate">
+        <div>묘지기</div>
+        <div class="bar necro"><i id="necroFill"></i></div>
+        <div class="syn" id="syn"></div>
+      </div>
+    </div>
+    <div class="banner" id="banner"></div>
+    <div class="result" id="result" hidden></div>
+  </main>
+  <footer class="dock">
+    <div class="mana">
+      <div class="mana-num"><b id="manaNum">5</b><small>/10</small></div>
+      <div class="mana-bar" id="manaBar"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </footer>
+  <section class="deck-panel" id="deckPanel" hidden>
+    <div class="deck-head"><b>덱 고르기</b><span id="deckCount">0/8</span><button id="deckDone">확인</button></div>
+    <div class="deck-grid" id="deckGrid"></div>
+  </section>
+</div>
+<script type="module" src="src/demo.js"></script>
+</body>
+</html>

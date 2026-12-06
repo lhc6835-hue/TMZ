@@ -52,8 +52,8 @@ export class Body {
     const mv = Math.hypot(this.x - this.lastX, this.y - this.lastY);
     this.lastX = this.x; this.lastY = this.y;
     const speed = dt > 0 ? mv / dt : 0;
-    this.walkAmt += (clamp(speed / 14) - this.walkAmt) * Math.min(1, dt * 10);
-    this.walkPhase += mv / 11;
+    this.walkAmt += (clamp(speed / 20) - this.walkAmt) * Math.min(1, dt * 10);
+    this.walkPhase += mv / 17;
   }
 
   frameIndex() {
@@ -92,7 +92,9 @@ export class Body {
     ctx.translate(px, py); ctx.rotate(rot * this.facing); ctx.transform(1, 0, -lean, 1, 0, 0);
     ctx.scale(sx * this.facing * S, sy * S);
     ctx.globalAlpha = this.alpha;
+    if (this.filter) ctx.filter = this.filter;
     ctx.drawImage(fr.img, -this.s.ax, -this.s.ay);
+    if (this.filter) ctx.filter = 'none';
     if (this.flashT > 0) {
       // 처음 두 프레임은 완전히 하얗게, 그다음 빠르게 빠진다
       ctx.globalAlpha = this.alpha * (this.flashT > 0.09 ? 1 : this.flashT / 0.09);
