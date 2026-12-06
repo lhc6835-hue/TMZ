@@ -32,6 +32,7 @@ export function unitStats(no, lv = 1, star = 1, kit = {}) {
 let UID = 1;
 export class Unit {
   constructor(B, no, x, y, info = {}, kit = {}) {
+    this.card = info.no ? info : null;
     this.id = UID++; this.B = B; this.no = no; this.kit = kit;
     this.row = ROSTER[no]; this.grade = this.row[0]; this.role = this.row[1]; this.elem = this.row[2];
     this.cat = B.catalog ? B.catalog[no - 1].category : '';

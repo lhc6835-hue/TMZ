@@ -1,0 +1,164 @@
+{
+"hit": [
+"sfx/hit_1.mp3",
+"sfx/hit_2.mp3",
+"sfx/hit_3.mp3",
+"sfx/hit_4.mp3"
+],
+"heavy": [
+"sfx/heavy_1.mp3",
+"sfx/heavy_2.mp3",
+"sfx/heavy_3.mp3"
+],
+"slash": [
+"sfx/slash_1.mp3",
+"sfx/slash_2.mp3",
+"sfx/slash_3.mp3",
+"sfx/slash_4.mp3",
+"sfx/slash_5.mp3"
+],
+"shoot": [
+"sfx/shoot_1.mp3",
+"sfx/shoot_2.mp3",
+"sfx/shoot_3.mp3"
+],
+"gun": [
+"sfx/gun_1.mp3",
+"sfx/gun_2.mp3",
+"sfx/gun_3.mp3"
+],
+"throw": [
+"sfx/throw_1.mp3",
+"sfx/throw_2.mp3"
+],
+"boom": [
+"sfx/boom_1.mp3",
+"sfx/boom_2.mp3",
+"sfx/boom_3.mp3",
+"sfx/boom_4.mp3"
+],
+"zap": [
+"sfx/zap_1.mp3",
+"sfx/zap_2.mp3"
+],
+"thunder": [
+"sfx/thunder_1.mp3",
+"sfx/thunder_2.mp3"
+],
+"fire": [
+"sfx/fire_1.mp3",
+"sfx/fire_2.mp3",
+"sfx/fire_3.mp3",
+"sfx/fire_4.mp3",
+"sfx/fire_5.mp3"
+],
+"ice": [
+"sfx/ice_1.mp3",
+"sfx/ice_2.mp3",
+"sfx/ice_3.mp3",
+"sfx/ice_4.mp3",
+"sfx/ice_5.mp3"
+],
+"splash": [
+"sfx/splash_1.mp3",
+"sfx/splash_2.mp3",
+"sfx/splash_3.mp3",
+"sfx/splash_4.mp3",
+"sfx/splash_5.mp3",
+"sfx/splash_6.mp3"
+],
+"goo": [
+"sfx/goo_1.mp3",
+"sfx/goo_2.mp3",
+"sfx/goo_3.mp3",
+"sfx/goo_4.mp3",
+"sfx/goo_5.mp3",
+"sfx/goo_6.mp3",
+"sfx/goo_7.mp3",
+"sfx/goo_8.mp3"
+],
+"heal": [
+"sfx/heal_1.mp3",
+"sfx/heal_2.mp3"
+],
+"buff": [
+"sfx/buff_1.mp3",
+"sfx/buff_2.mp3"
+],
+"coin": [
+"sfx/coin_1.mp3",
+"sfx/coin_2.mp3",
+"sfx/coin_3.mp3",
+"sfx/coin_4.mp3"
+],
+"groan": [
+"sfx/groan_1.mp3",
+"sfx/groan_2.mp3",
+"sfx/groan_3.mp3",
+"sfx/groan_4.mp3",
+"sfx/groan_5.mp3",
+"sfx/groan_6.mp3",
+"sfx/groan_7.mp3",
+"sfx/groan_8.mp3"
+],
+"summon": [
+"sfx/summon_1.mp3",
+"sfx/summon_2.mp3",
+"sfx/summon_3.mp3",
+"sfx/summon_4.mp3"
+],
+"death": [
+"sfx/death_1.mp3",
+"sfx/death_2.mp3",
+"sfx/death_3.mp3",
+"sfx/death_4.mp3"
+],
+"roar": [
+"sfx/roar_1.mp3",
+"sfx/roar_2.mp3",
+"sfx/roar_3.mp3",
+"sfx/roar_4.mp3",
+"sfx/roar_5.mp3"
+],
+"warn": [
+"sfx/warn_1.mp3"
+],
+"stagger": [
+"sfx/stagger_1.mp3"
+],
+"ui": [
+"sfx/ui_1.mp3",
+"sfx/ui_2.mp3"
+],
+"deny": [
+"sfx/deny_1.mp3"
+],
+"drum": [
+"sfx/drum_1.mp3",
+"sfx/drum_2.mp3"
+],
+"candle": [
+"sfx/candle_1.mp3"
+],
+"reveal": [
+"sfx/reveal_1.mp3",
+"sfx/reveal_2.mp3",
+"sfx/reveal_3.mp3",
+"sfx/reveal_4.mp3"
+],
+"bigreveal": [
+"sfx/bigreveal_1.mp3",
+"sfx/bigreveal_2.mp3"
+],
+"dig": [
+"sfx/dig_1.mp3",
+"sfx/dig_2.mp3",
+"sfx/dig_3.mp3"
+],
+"metal": [
+"sfx/metal_1.mp3",
+"sfx/metal_2.mp3",
+"sfx/metal_3.mp3",
+"sfx/metal_4.mp3"
+]
+}

@@ -1,0 +1,290 @@
+{
+ "count": 5,
+ "stages": [
+  {
+   "id": "apprentice",
+   "name": "견습 강령술사",
+   "stage": 1,
+   "frameWidth": 16,
+   "frameHeight": 13,
+   "frames": 6,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8846
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      5,
+      1,
+      5
+     ],
+     "durations": [
+      420,
+      420,
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "note": "오른쪽을 보는 기준. 왼쪽으로 갈 땐 좌우 반전",
+   "description": "해골 지팡이를 막 손에 쥔 견습생. 약한 해골 하나를 불러내요",
+   "png": "png/1_apprentice.png",
+   "strip": "strips/1_apprentice.png"
+  },
+  {
+   "id": "necromancer",
+   "name": "강령술사",
+   "stage": 2,
+   "frameWidth": 16,
+   "frameHeight": 13,
+   "frames": 6,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8846
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      5,
+      1,
+      5
+     ],
+     "durations": [
+      420,
+      420,
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "note": "오른쪽을 보는 기준. 왼쪽으로 갈 땐 좌우 반전",
+   "description": "영혼석의 힘을 깨운 강령술사. 해골 둘을 부리고 영혼탄을 쏴요",
+   "png": "png/2_necromancer.png",
+   "strip": "strips/2_necromancer.png"
+  },
+  {
+   "id": "death_lord",
+   "name": "망령 군주",
+   "stage": 3,
+   "frameWidth": 16,
+   "frameHeight": 13,
+   "frames": 6,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8846
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      5,
+      1,
+      5
+     ],
+     "durations": [
+      420,
+      420,
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "note": "오른쪽을 보는 기준. 왼쪽으로 갈 땐 좌우 반전",
+   "description": "창백해진 얼굴의 군주. 망령이 주위를 맴돌며 적을 갉아먹어요",
+   "png": "png/3_death_lord.png",
+   "strip": "strips/3_death_lord.png"
+  },
+  {
+   "id": "lich",
+   "name": "리치",
+   "stage": 4,
+   "frameWidth": 16,
+   "frameHeight": 15,
+   "frames": 5,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      3,
+      1,
+      2
+     ],
+     "durations": [
+      260,
+      260,
+      260,
+      260
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      3,
+      1,
+      2
+     ],
+     "durations": [
+      160,
+      160,
+      160,
+      160
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "note": "오른쪽을 보는 기준. 왼쪽으로 갈 땐 좌우 반전",
+   "description": "육신을 버린 리치. 떠다니며 죽음의 파동을 일으켜요",
+   "png": "png/4_lich.png",
+   "strip": "strips/4_lich.png"
+  },
+  {
+   "id": "lich_king",
+   "name": "리치 왕",
+   "stage": 5,
+   "frameWidth": 20,
+   "frameHeight": 18,
+   "frames": 5,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9167
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      3,
+      1,
+      2
+     ],
+     "durations": [
+      260,
+      260,
+      260,
+      260
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      3,
+      1,
+      2
+     ],
+     "durations": [
+      160,
+      160,
+      160,
+      160
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "note": "오른쪽을 보는 기준. 왼쪽으로 갈 땐 좌우 반전",
+   "description": "죽음을 다스리는 왕. 언데드 군단을 한꺼번에 일으켜요",
+   "png": "png/5_lich_king.png",
+   "strip": "strips/5_lich_king.png"
+  }
+ ]
+}

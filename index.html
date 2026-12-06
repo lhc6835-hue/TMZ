@@ -3,26 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>망자의 군주 전투 데모</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<title>망자의 군주</title>
+<link rel="stylesheet" href="assets/fonts/galmuri.css">
 <link rel="stylesheet" href="css/battle.css">
+<link rel="stylesheet" href="css/game.css">
 </head>
 <body>
-<div id="app">
+<div id="app" data-mode="boot">
   <header class="top">
-    <div class="brand">망자의 군주 <small>전투 데모 · 1차 빌드</small></div>
-    <nav class="regions" id="regions"></nav>
-    <div class="tools">
-      <button id="bossOnly" title="좀비 없이 보스 패턴만 반복">보스 모션만</button>
+    <div class="brand">망자의 군주</div>
+    <div class="res" id="res" data-show="menu">
+      <span class="gem" title="영혼석: 뽑기에 써요"><i></i><b id="gems">0</b></span>
+      <span class="dust" title="뼛가루: 레벨 업에 써요"><i></i><b id="dust">0</b></span>
+      <span class="necro-lv" title="묘지기 레벨"><em id="necroStageName">견습 강령술사</em> Lv <b id="necroLv">1</b><span class="xp"><i id="necroXp"></i></span></span>
+    </div>
+    <div class="tools" data-show="battle">
       <button id="auto" title="카드를 자동으로 소환">자동 소환</button>
       <button id="speed">×1</button>
-      <button id="deckBtn">덱 바꾸기</button>
-      <button id="restart">다시 시작</button>
+      <button id="retreat">후퇴</button>
+    </div>
+    <div class="tools" data-show="menu">
+      <button id="soundBtn" title="소리 켜기/끄기">소리 켬</button>
     </div>
   </header>
   <main id="stage">
     <canvas id="view"></canvas>
-    <div class="hud-top">
+    <!-- 전투 HUD -->
+    <div class="hud-top" data-show="battle">
       <div class="boss-plate">
         <div class="boss-name"><span id="bossName"></span><span class="timer" id="timer">0:00</span></div>
         <div class="bar hp"><i id="hpFill"></i><b id="shieldFill"></b><span id="hpText"></span></div>
@@ -30,26 +37,41 @@
         <div class="chips" id="chips"></div>
       </div>
       <div class="necro-plate">
-        <div>묘지기</div>
+        <div id="necroPlateName">묘지기</div>
         <div class="bar necro"><i id="necroFill"></i></div>
         <div class="syn" id="syn"></div>
       </div>
     </div>
     <div class="banner" id="banner"></div>
     <div class="result" id="result" hidden></div>
+    <!-- 로비 메뉴 -->
+    <nav class="lobby-nav" data-show="lobby">
+      <button data-go="sortie" class="big">출격</button>
+      <button data-go="deck">덱 편성</button>
+      <button data-go="codex">도감 · 강화</button>
+      <button data-go="gacha">무덤 깨우기</button>
+      <button data-go="necro">묘지기</button>
+    </nav>
+    <div class="lobby-sun" id="sunInfo" data-show="lobby"></div>
+    <section class="panel" id="panel" hidden>
+      <div class="panel-head"><b id="panelTitle"></b><span id="panelSub"></span><button id="panelClose">닫기</button></div>
+      <div class="panel-body" id="panelBody"></div>
+    </section>
+    <!-- 뽑기 연출 위 -->
+    <div class="cine-ui" data-show="cine">
+      <button id="cineSkip">건너뛰기</button>
+      <div class="cine-tap" id="cineTap">눌러서 계속</div>
+    </div>
+    <div class="toast" id="toast"></div>
   </main>
-  <footer class="dock">
+  <footer class="dock" data-show="battle">
     <div class="mana">
       <div class="mana-num"><b id="manaNum">5</b><small>/10</small></div>
       <div class="mana-bar" id="manaBar"></div>
     </div>
     <div class="cards" id="cards"></div>
   </footer>
-  <section class="deck-panel" id="deckPanel" hidden>
-    <div class="deck-head"><b>덱 고르기</b><span id="deckCount">0/8</span><button id="deckDone">확인</button></div>
-    <div class="deck-grid" id="deckGrid"></div>
-  </section>
 </div>
-<script type="module" src="src/demo.js"></script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

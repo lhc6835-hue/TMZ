@@ -42,3 +42,17 @@ export async function loadBoss(file, anchorY = 0.965, flip = false) {
   const f = cut(img, 0, 0, img.width, img.height, 3);
   return { ...f, ax: img.width / 2, ay: Math.round(img.height * anchorY) + 1 };
 }
+
+// 묘지기 단계별 스프라이트(가로 띠). 오른쪽을 보는 그림. 지팡이 끝(가장 높은 왼쪽 픽셀)을 찾아 빛 위치로 쓴다.
+export async function loadNecro(stages, base = 'assets/necro/') {
+  const meta = await fetch(base + 'necro.json').then((r) => r.json());
+  return Promise.all(stages.map(async (st) => {
+    const img = await loadImage(base + st.strip), m = meta.stages.find((q) => q.id === st.id);
+    const frames = []; for (let i = 0; i < st.frames; i++) frames.push(cut(img, i * st.fw, 0, st.fw, st.fh, 2));
+    const conv = (a) => ({ frames: a.frames, ms: a.durations });
+    const ax = st.fw / 2, ay = Math.ceil(st.fh * m.anchor.y);
+    const d = frames[0].data.data; let tip = [1, 0];
+    outer: for (let y = 0; y < st.fh; y++) for (let x = 0; x < st.fw / 3; x++) if (d[(y * st.fw + x) * 4 + 3]) { tip = [x + 0.5, y + 0.5]; break outer; }
+    return { frames, animations: { idle: conv(m.animations.idle), walk: conv(m.animations.walk), hit: conv(m.animations.hit) }, frameWidth: st.fw, frameHeight: st.fh, ax, ay, tip: [tip[0] - ax, tip[1] - ay], stage: st };
+  }));
+}

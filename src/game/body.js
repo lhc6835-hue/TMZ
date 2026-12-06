@@ -1,6 +1,7 @@
 // 좀비 몸 리그. 픽셀은 선명하게(최근접), 움직임은 연속으로(소수점 위치·회전·크기, 60fps 보간).
 // 모든 자세 채널이 감쇠 스프링이라 어떤 동작에서 어떤 동작으로 넘어가도 끊기지 않고 관성이 이어진다.
 import { Spring, TAU, clamp } from '../core/math.js';
+import * as D from '../core/draw.js';
 
 const CH = { ox: 0, oy: 0, rot: 0, sx: 1, sy: 1, lean: 0 };
 
@@ -84,9 +85,7 @@ export class Body {
     const py = (this.y - this.z - c.oy.v - lift + jy - v.cy) * S;
     // 그림자: 몸이 뜨면 작고 옅어진다
     const hgt = this.z + c.oy.v + lift;
-    ctx.globalAlpha = 0.32 * this.alpha * clamp(1 - hgt * 0.05, 0.3, 1);
-    ctx.fillStyle = '#2a1c24';
-    ctx.beginPath(); ctx.ellipse(px, gy, this.s.frameWidth * 0.32 * S * clamp(1 - hgt * 0.03, 0.5, 1) * c.sx.v, 1.6 * S, 0, 0, TAU); ctx.fill();
+    D.ellipse(ctx, v, this.x + c.ox.v * this.facing, this.y, this.s.frameWidth * 0.32 * clamp(1 - hgt * 0.03, 0.5, 1) * c.sx.v, 1.4, '#2a1c24', 0.32 * this.alpha * clamp(1 - hgt * 0.05, 0.3, 1));
     const fr = this.s.frames[this.frameIndex()];
     ctx.save();
     ctx.translate(px, py); ctx.rotate(rot * this.facing); ctx.transform(1, 0, -lean, 1, 0, 0);

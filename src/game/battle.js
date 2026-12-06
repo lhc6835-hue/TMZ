@@ -10,6 +10,7 @@ import { R, clamp, lerp, TAU, noise1, hash2 } from '../core/math.js';
 import { RAMP, GRADE_HEX } from '../core/color.js';
 import { sfx } from '../core/audio.js';
 import * as D from '../core/draw.js';
+import { NECRO_STAGES, necroStage, necroPower } from '../data/necro.js';
 
 export const FIELD = { y0: 114, y1: 168, W: 320, H: 180 };
 export const NECRO = { x: 38, y: 142, r: 48 };
@@ -25,13 +26,17 @@ export class Battle {
     this.scale = diffScale(this.diff);
     this.sprites = o.sprites; this.catalog = o.catalog;
     this.time = 0; this.freezeT = 0; this.slowT = 0; this.speed = 1;
-    this.mana = 5; this.manaMax = 10; this.manaRegen = 0.7 * (1 + Math.min(0.3, (o.acctLv || 1) * 0.01));
+    // 묘지기: 레벨에 따라 모습(단계)과 술법이 바뀐다
+    this.necroLv = o.necroLv || o.acctLv || 1; this.necroStage = necroStage(this.necroLv); this.np = necroPower(this.necroLv);
+    this.mana = 5; this.manaMax = 10; this.manaRegen = 0.7 * this.np.regen * (this.necroStage >= 1 ? 1.05 : 1);
     this.units = []; this.projs = []; this.effects = []; this.warns = []; this.hazards = []; this.objects = []; this.timers = [];
     this.fx = new Fx(11);
     this.shakeAmp = 0; this.shakeT = 0; this.screenFlash = null;
     this.critAllT = 0; this.syn = {}; this.synT = 0; this.dotT = 0;
     this.stats = { damage: 0, summons: 0, skills: 0, deaths: 0, maxHit: 0, groggy: 0 };
-    this.necro = { x: NECRO.x, y: NECRO.y, hp: 100, maxHp: 100, body: o.necroSprite ? new Body(o.necroSprite, NECRO.x, NECRO.y) : null };
+    const nsp = o.necroSprites ? o.necroSprites[this.necroStage] : o.necroSprite;
+    this.necro = { x: NECRO.x, y: NECRO.y, hp: this.np.hp, maxHp: this.np.hp, body: nsp ? new Body(nsp, NECRO.x, NECRO.y) : null, sp: nsp, stage: NECRO_STAGES[this.necroStage] };
+    this.spell = { spark: 3, wave: 8, raise: 20, wraithT: 1 }; this.fallen = [];
     this.deck = (o.deck || []).map((d) => {
       const r = ROSTER[d.no];
       return { ...d, cost: r[3], cdMax: r[4], cd: 0 };
@@ -186,6 +191,7 @@ export class Battle {
     if (u.dead) return;
     if (u.kit.onFatal && u.kit.onFatal(u, this)) return; // 죽음을 버티는 기술
     u.dead = true; u.hp = 0; u.cancelAct(); this.stats.deaths++;
+    if (u.card) this.fallen.push(u.card);
     const b = u.body; b.pose({ sy: 0.45, sx: 1.25, rot: -0.35, lean: -0.2 }, 90, 9);
     sfx('death');
     if (!eaten) {
@@ -230,6 +236,81 @@ export class Battle {
     if (this.o.onEnd) this.o.onEnd(this.result);
   }
 
+  // ── 묘지기 술법(단계 누적) ──
+  necroTip() { const sp = this.necro.sp, b = this.necro.body; const t = sp && sp.tip ? sp.tip : [6, -12]; return [this.necro.x + t[0], this.necro.y + t[1] - (b ? b.z : 0)]; }
+  necroCastPose() { const nb = this.necro.body; if (nb) nb.act([[0, { sy: 1.1, sx: 0.94, lean: -0.1, oy: 1 }, 260, 13], [0.16, { sy: 0.95, sx: 1.05, lean: 0.12 }, 400, 16], [0.34, {}, 110, 11]]); }
+  updateNecro(dt) {
+    if (this.boss.dead) return;
+    const st = this.necroStage, sp = this.spell, np = this.np;
+    // 1단계~: 영혼 불씨 → 2단계부터 영혼탄 두 발
+    sp.spark -= dt;
+    if (sp.spark <= 0) {
+      sp.spark = st >= 1 ? 4.5 : 6;
+      this.necroCastPose();
+      const shots = st >= 1 ? 2 : 1;
+      for (let i = 0; i < shots; i++) this.after(0.16 + i * 0.14, () => this.soulBolt(st >= 1 ? np.bolt : np.spark, st >= 1));
+    }
+    // 3단계~: 맴도는 망령
+    if (st >= 2) {
+      sp.wraithT -= dt;
+      if (sp.wraithT <= 0) {
+        sp.wraithT = 1;
+        this.damage(null, np.wraith * 2, { elem: 'dark', color: '#d6a8ff', dot: true, necroSpell: true });
+      }
+    }
+    // 4단계~: 죽음의 파동
+    if (st >= 3) {
+      sp.wave -= dt;
+      if (sp.wave <= 0) { sp.wave = 12; this.deathWave(); }
+    }
+    // 5단계: 군단 기상
+    if (st >= 4) {
+      sp.raise -= dt;
+      if (sp.raise <= 0) { sp.raise = 30; this.raiseLegion(); }
+    }
+    const nb = this.necro.body;
+    if (nb && this.necro.stage.float) nb.z = 3 + Math.sin(this.time * 2.2) * 1.2;
+  }
+  soulBolt(dmg, big) {
+    const [x, y] = this.necroTip(), bs = this.boss, col = this.necro.stage.glow;
+    const ty = bs.y - 18 + R.range(-6, 6);
+    sfx('zap');
+    this.lob({ x, y, tx: bs.frontX + 4, ty, t: 0.42, h: big ? 10 : 6, trail: { c: col, w: 1, a: 0.6, len: 5 },
+      draw: (ctx, v, p) => { D.disc(ctx, v, p.x, p.y, big ? 2 : 1.4, col); D.rect(ctx, v, p.x - 0.5, p.y - 0.5, 1, 1, '#ffffff'); D.glow(ctx, v, p.x, p.y, big ? 9 : 6, col, 0.55); },
+      onLand: () => {
+        this.damage(null, dmg, { elem: 'dark', color: col, necroSpell: true });
+        this.fx.sparks(bs.frontX + 4, ty, big ? 7 : 4, { ramp: RAMP.soul || RAMP.heal, min: 30, max: 90 }); this.fx.light(bs.frontX + 4, ty, 12, col, 0.6);
+      } });
+    this.fx.light(x, y, 10, col, 0.8, 0.15);
+  }
+  deathWave() {
+    const n = this.necro, bs = this.boss, col = n.stage.glow;
+    this.necroCastPose(); sfx('roar'); this.shake(1.5);
+    this.effect({ dur: 0.7, draw: (ctx, v, t) => {
+      const u = t / 0.7, r = 8 + u * (bs.x - n.x);
+      D.ellipse(ctx, v, n.x, n.y, r, r * 0.32, col, 1 - u, 2); D.ellipse(ctx, v, n.x, n.y, r * 0.92, r * 0.29, '#ffffff', (1 - u) * 0.6, 1);
+    } });
+    this.after(0.55, () => {
+      this.damage(null, this.np.wave, { elem: 'dark', color: col, necroSpell: true });
+      bs.addStagger(18); bs.hit(1); this.shake(2);
+      this.fx.number(bs.x, bs.y - 50, '죽음의 파동', { color: col, big: true });
+    });
+  }
+  raiseLegion() {
+    const picks = this.fallen.splice(-2);
+    this.mana = Math.min(this.manaMax, this.mana + 2);
+    this.necroCastPose(); sfx('groan'); this.flashScreen('#9ae64a', 0.15, 0.2);
+    this.fx.number(this.necro.x, this.necro.y - 26, '군단 기상', { color: this.necro.stage.glow, big: true });
+    picks.forEach((card, i) => {
+      if (this.units.filter((u) => !u.dead).length >= MAX_UNITS) return;
+      const p = this.clampSummon(this.necro.x + 18 + i * 12, this.necro.y + (i ? 10 : -8));
+      const u = new Unit(this, card.no, p.x, p.y, card, KITS[card.no] || {});
+      u.hp = u.maxHp * 0.6; this.units.push(u);
+      const b = u.body; b.ch.sy.set(0.2); b.ch.sx.set(1.35); b.pose({}, 160, 9); b.kick('sy', 8);
+      this.fx.debris(p.x, p.y, 8, { ramp: RAMP.earth }); this.fx.light(p.x, p.y - 4, 16, this.necro.stage.glow, 0.7); this.fx.ring(p.x, p.y, 12, this.necro.stage.glow, 0.4, 1);
+    });
+  }
+
   // ── 진행 ──
   update(rdt) {
     let dt = rdt * this.speed;
@@ -248,6 +329,7 @@ export class Battle {
       this.time += dt;
       this.mana = Math.min(this.manaMax, this.mana + this.manaRegen * dt);
       for (const c of this.deck) c.cd = Math.max(0, c.cd - dt);
+      this.updateNecro(dt);
       if (this.time >= 180 && !this.boss.dead) this.end(false);
     }
     if (this.critAllT > 0) this.critAllT -= dt;
@@ -316,7 +398,8 @@ export class Battle {
     for (const u of this.units) ents.push({ y: u.y, d: () => u.draw(ctx, v) });
     for (const ob of this.objects) if (ob.draw) ents.push({ y: ob.y, d: () => ob.draw(ctx, v, ob) });
     ents.push({ y: this.boss.y, d: () => this.boss.draw(ctx, v) });
-    if (this.necro.body) ents.push({ y: this.necro.y, d: () => { this.necro.body.draw(ctx, v); drawLantern(ctx, v, this.necro, this.shakeT); } });
+    if (this.necro.body) ents.push({ y: this.necro.y, d: () => { this.necro.body.draw(ctx, v); drawLantern(ctx, v, this, this.shakeT); } });
+    if (this.necroStage >= 2 && !this.boss.dead) drawWraiths(ctx, v, this);
     ents.sort((a, b) => a.y - b.y);
     for (const e of ents) e.d();
     for (const p of this.projs) {
@@ -340,8 +423,7 @@ function drawWarn(ctx, v, w, B) {
     D.ellipse(ctx, v, w.x, w.y, w.r * u, w.r * 0.5 * u, col, w.faint ? 0.1 : 0.22);
   } else {
     const wd = w.x1 - w.x0, ht = w.y1 - w.y0;
-    ctx.globalAlpha = blink; ctx.strokeStyle = col; ctx.lineWidth = 0.9 * v.S;
-    ctx.strokeRect(D.X(v, w.x0), D.Y(v, w.y0), wd * v.S, ht * v.S); ctx.globalAlpha = 1;
+    D.frame(ctx, v, w.x0, w.y0, wd, ht, col, blink);
     D.rect(ctx, v, w.x1 - wd * u, w.y0, wd * u, ht, col, w.faint ? 0.08 : 0.2);
   }
 }
@@ -365,10 +447,20 @@ function drawFog(ctx, v, rg, t) {
     D.ellipse(ctx, v, x, y, 34, 4, rg.fog, 0.06);
   }
 }
-function drawLantern(ctx, v, n, t) {
-  const fl = 0.75 + noise1(t * 6, 9) * 0.2;
-  D.glow(ctx, v, n.x + 6, n.y - 12, 26 * fl, '#4ac8b8', 0.35);
-  D.glow(ctx, v, n.x + 6, n.y - 12, 6, '#a0ffe8', 0.8);
+function drawLantern(ctx, v, B, t) {
+  const fl = 0.75 + noise1(t * 6, 9) * 0.2, [x, y] = B.necroTip(), c = B.necro.stage.glow;
+  D.glow(ctx, v, x, y, (14 + B.necroStage * 4) * fl, c, 0.3);
+  D.glow(ctx, v, x, y, 4, '#ffffff', 0.5);
+}
+// 3단계부터 보스 주위를 맴도는 망령 둘: 작은 해골 머리 + 꼬리
+function drawWraiths(ctx, v, B) {
+  const bs = B.boss, t = B.shakeT, c = B.necro.stage.glow;
+  for (let i = 0; i < 2; i++) {
+    const a = t * 2.1 + i * Math.PI, x = bs.x + Math.cos(a) * (bs.hw + 6), y = bs.y - 20 + Math.sin(a) * 5 + Math.sin(t * 5 + i) * 2;
+    for (let k = 1; k <= 4; k++) { const b = a - k * 0.16; D.rect(ctx, v, bs.x + Math.cos(b) * (bs.hw + 6) - 0.5, bs.y - 20 + Math.sin(b) * 5 - 0.5 + Math.sin(t * 5 + i) * 2, 1, 1, c, 0.7 - k * 0.15); }
+    D.rect(ctx, v, x - 1.5, y - 1.5, 3, 3, '#e8f0d8'); D.rect(ctx, v, x - 1, y - 0.5, 1, 1, '#1a1018'); D.rect(ctx, v, x + 0.5, y - 0.5, 1, 1, '#1a1018');
+    D.glow(ctx, v, x, y, 6, c, 0.35);
+  }
 }
 
 // 배경을 월드 해상도로 한 번 그려 둔다(정적).
@@ -380,9 +472,8 @@ export function paintBackground(rg, seed = 1) {
   const bands = [0, 30, 58, 82, 100];
   sky.forEach((col, i) => { g.fillStyle = col; g.fillRect(0, bands[i], 320, bands[i + 1] - bands[i]); });
   // 지평선에 걸린 해 (영원한 황혼)
-  g.fillStyle = '#ffcf7a'; g.globalAlpha = 0.25; g.beginPath(); g.arc(200, 104, 34, 0, TAU); g.fill();
-  g.globalAlpha = 0.6; g.beginPath(); g.arc(200, 104, 18, 0, TAU); g.fill(); g.globalAlpha = 1;
-  g.fillStyle = '#fff2c8'; g.beginPath(); g.arc(200, 104, 10, 0, TAU); g.fill();
+  const pv = { S: 1, cx: 0, cy: 0 };
+  D.disc(g, pv, 200, 104, 34, '#ffcf7a', 0.25); D.disc(g, pv, 200, 104, 18, '#ffcf7a', 0.6); D.disc(g, pv, 200, 104, 10, '#fff2c8');
   // 먼 실루엣
   g.fillStyle = shade(sky[1], 0.7);
   for (let x = 0; x < 320; x += 1) { const h = 8 + noise1(x * 0.04, seed) * 6 + noise1(x * 0.13, seed + 4) * 2; g.fillRect(x, 100 - h, 1, h + 2); }
@@ -409,37 +500,3 @@ function shade(hexs, k) {
 function drawGrave(g, x, y, gr) { g.fillStyle = '#5a6478'; g.fillRect(x, y - 9, 6, 9); g.fillRect(x + 1, y - 10, 4, 1); g.fillStyle = '#8a94a8'; g.fillRect(x, y - 9, 1, 9); g.fillStyle = '#e8f0f8'; g.fillRect(x, y - 10, 6, 1); }
 function drawReed(g, x, y) { g.fillStyle = '#2a3a1c'; for (let i = 0; i < 5; i++) g.fillRect(x + i * 2, y - 6 - (i % 3) * 3, 1, 6 + (i % 3) * 3); g.fillStyle = '#6a5a2a'; g.fillRect(x + 4, y - 13, 1, 3); }
 function drawRockProp(g, x, y) { g.fillStyle = '#2a1e1c'; g.fillRect(x, y - 5, 9, 5); g.fillRect(x + 2, y - 7, 5, 2); g.fillStyle = '#ff7a2a'; g.fillRect(x + 3, y - 4, 1, 3); }
-
-// 묘지기 스프라이트 (직접 그린 픽셀)
-export function makeNecroSprite() {
-  if (typeof document === 'undefined') return null;
-  const A = [
-    '.....aaa.....',
-    '....abbba....',
-    '...abbbbba...',
-    '...abcccba...',
-    '...abdcdba..e',
-    '...abcccba.efe',
-    '....abbba...g',
-    '...aabbbaa..g',
-    '..abbbbbbba.g',
-    '.abbbbhbbbbag',
-    '.abbbhhhbbbag',
-    '..abbbhbbba.g',
-    '..abbbbbbba.g',
-    '..abbbbbbbbag',
-    '.abbbbbbbbbbg',
-    '.aabbbbbbbaag',
-    '..aaa...aaa..',
-  ];
-  const B2 = A.map((r, i) => (i === 15 ? '.aabbbbbbbbag' : i === 16 ? '..aa.....aa..' : i === 4 ? '...abcccba..e' : r));
-  const pal = { a: '#1c1220', b: '#3e2a4a', c: '#120a14', d: '#7af0dc', e: '#a0ffe8', f: '#4ac8b8', g: '#6a4a3a', h: '#8a4ac8' };
-  const frames = [A, B2].map((rows) => {
-    const w = 14, h = rows.length;
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
-    const wc = document.createElement('canvas'); wc.width = w; wc.height = h; const wg = wc.getContext('2d');
-    rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); wg.fillStyle = '#fff'; wg.fillRect(x, y, 1, 1); } }));
-    return { img: c, white: wc };
-  });
-  return { frames, animations: { idle: { frames: [0, 1], ms: [600, 600] }, walk: { frames: [0, 1], ms: [200, 200] }, hit: { frames: [0, 0], ms: [70, 130] } }, frameWidth: 14, frameHeight: 17, ax: 6.5, ay: 17 };
-}

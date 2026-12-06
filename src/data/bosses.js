@@ -25,13 +25,15 @@ export const REGIONS = [
     sky: ['#141e14', '#22341e', '#3e5430', '#62784a'], ground: ['#4e5a34', '#3a4628', '#2a341e', '#1c2414'], fog: '#9ad07a', prop: 'reed',
     weak: ['fire', 'shock'], resist: ['poison'], hp: 14000, atk: 17, def: 0.05, hw: 16, top: 35,
     rig: {
-      fallback: 'torso',
+      fallback: 'torso', core: ['root', 'torso', 'head', 'base', 'claw'],
       bones: {
         root: { pivot: [21, 35], cap: [[21, 35], [21, 35]], r: 0, gain: 0 },
         base: { parent: 'root', pivot: [21, 33], cap: [[11, 33], [31, 33]], r: 2.6, soft: 1.8, z: 0 },
         torso: { parent: 'root', pivot: [20, 30], cap: [[20, 26], [20, 13]], r: 7, soft: 2.6, z: 1 },
         head: { parent: 'torso', pivot: [19, 11], cap: [[18, 2], [19, 8]], r: 4.5, soft: 2, z: 2 },
-        armL: { parent: 'torso', pivot: [11, 14], cap: [[8, 9], [3, 25]], r: 3.6, soft: 1.6, z: 3 },
+        // 왼쪽은 두 갈래: 위로 솟은 짧은 갈퀴(claw, 몸통 무리와 부드럽게 이어짐)와 아래로 늘어진 팔(armL)
+        claw: { parent: 'torso', pivot: [12, 11], cap: [[11, 9], [7, 6]], r: 3, soft: 1.5, z: 2.5 },
+        armL: { parent: 'torso', pivot: [10, 15], cap: [[7, 18], [2, 26]], r: 3.6, soft: 1.6, z: 3, blend: 4.5 },
         tentA: { parent: 'torso', pivot: [31, 12], cap: [[35, 12], [40, 5]], r: 3, soft: 1.6, z: 0.5, mirror: true },
         tentB: { parent: 'torso', pivot: [29, 18], cap: [[33, 20], [38, 27]], r: 3.4, soft: 1.6, z: 1.5, mirror: true },
       },

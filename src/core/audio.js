@@ -1,17 +1,65 @@
-// 절차적 효과음. 파일 없이 WebAudio로 즉석 합성한다. 타격감의 절반은 소리.
+// 효과음·배경음악. 외부 CC0 에셋(assets/audio, 출처는 CREDITS.md)을 WebAudio 버퍼로 재생한다.
+// 같은 이름에 여러 변형이 있으면 무작위로 고르고 음높이를 살짝 흔들어 반복감이 없게 한다.
+// 파일을 아직 못 불러왔으면 예전 절차적 합성음으로 대신한다. 타격감의 절반은 소리.
 let ac = null, master = null, noiseBuf = null;
-export const audio = { on: true, vol: 0.5 };
+export const audio = { on: true, vol: 0.5, music: 0.35 };
+let sfxBus = null, musicBus = null;
 
 function init() {
   if (ac || typeof window === 'undefined') return !!ac;
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
-  ac = new C(); master = ac.createGain(); master.gain.value = audio.vol; master.connect(ac.destination);
+  ac = new C(); master = ac.createGain(); master.gain.value = 1; master.connect(ac.destination);
+  sfxBus = ac.createGain(); sfxBus.gain.value = audio.vol; sfxBus.connect(master);
+  musicBus = ac.createGain(); musicBus.gain.value = audio.music; musicBus.connect(master);
+  loadAll();
   noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
   const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return true;
 }
 export function unlockAudio() { if (init() && ac.state === 'suspended') ac.resume(); }
-export function setVolume(v) { audio.vol = v; if (master) master.gain.value = v; }
+export function setVolume(v) { audio.vol = v; if (sfxBus) sfxBus.gain.value = v; }
+export function setMusicVolume(v) { audio.music = v; if (musicBus) musicBus.gain.value = v; }
+
+// ── 파일 에셋 ──
+const BASE = 'assets/audio/';
+const bufs = {}; // 이름 → [AudioBuffer]
+// 이름별 기본 음량(소스마다 크기가 달라 귀로 맞춘 값)과 음높이 흔들림
+const MIX = { hit: 0.55, heavy: 0.8, slash: 0.5, shoot: 0.45, gun: 0.5, throw: 0.4, boom: 0.75, zap: 0.4, thunder: 0.8, fire: 0.45, ice: 0.4, splash: 0.45, goo: 0.5, heal: 0.45, buff: 0.45, coin: 0.5, groan: 0.45, summon: 0.6, death: 0.45, roar: 0.8, warn: 0.3, stagger: 0.7, ui: 0.4, deny: 0.45, drum: 0.7, candle: 0.4, reveal: 0.6, bigreveal: 0.8, dig: 0.55, metal: 0.45 };
+async function loadAll() {
+  try {
+    const list = await fetch(BASE + 'sfx.json').then((r) => r.json());
+    await Promise.all(Object.entries(list).map(async ([name, files]) => {
+      bufs[name] = (await Promise.all(files.map((f) => fetch(BASE + f).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).catch(() => null)))).filter(Boolean);
+    }));
+  } catch (e) { /* 파일이 없으면 합성음으로 */ }
+}
+function playBuf(name, power) {
+  const list = bufs[name]; if (!list || !list.length) return false;
+  const b = list[(Math.random() * list.length) | 0], s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = b; s.playbackRate.value = 0.93 + Math.random() * 0.14 - (name === 'heavy' && power > 1 ? 0.08 : 0);
+  g.gain.value = (MIX[name] ?? 0.5) * (name === 'hit' && power != null ? 0.6 + Math.min(1, power) * 0.5 : 1);
+  s.connect(g); g.connect(sfxBus); s.start();
+  return true;
+}
+
+// ── 배경음악: 끊김 없이 반복, 바꿀 때는 엇갈려 페이드 ──
+const music = { name: null, src: null, gain: null, cache: {} };
+export async function bgm(name) {
+  if (!init() || music.name === name) return;
+  music.name = name;
+  const old = music;
+  if (old.src) { const g = old.gain, s = old.src, t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.2); s.stop(t + 1.3); music.src = null; }
+  if (!name) return;
+  try {
+    const buf = music.cache[name] || (music.cache[name] = await fetch(BASE + 'bgm/' + name + '.mp3').then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)));
+    if (music.name !== name) return;
+    const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime;
+    s.buffer = buf; s.loop = true; s.loopStart = 0.05; s.loopEnd = buf.duration - 0.03; // mp3 앞뒤 무음 패딩을 건너뛰어 이음매 없이
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1.5);
+    s.connect(g); g.connect(musicBus); s.start(t, 0.05);
+    music.src = s; music.gain = g;
+  } catch (e) { /* 음악 실패는 무시 */ }
+}
 
 const last = {};
 function gate(name, gap) { const t = performance.now(); if (last[name] && t - last[name] < gap) return false; last[name] = t; return true; }
@@ -20,13 +68,13 @@ function tone({ type = 'square', f0 = 440, f1 = f0, dur = 0.1, vol = 0.3, at = 0
   const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+  o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + 0.02);
 }
 function noise({ dur = 0.1, vol = 0.3, f = 2000, q = 1, type = 'lowpass', at = 0, f1 }) {
   const t = ac.currentTime + at, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
   s.buffer = noiseBuf; fl.type = type; fl.frequency.setValueAtTime(f, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); fl.Q.value = q;
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  s.connect(fl); fl.connect(g); g.connect(sfxBus); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
 }
 
 const SFX = {
@@ -62,7 +110,7 @@ const SFX = {
 };
 
 export function sfx(name, arg) {
-  if (!audio.on || !ac || !SFX[name]) return;
+  if (!audio.on || !ac || (!SFX[name] && !bufs[name])) return;
   if (!gate(name, name === 'hit' ? 35 : 25)) return;
-  try { SFX[name](arg); } catch (e) { /* 소리 실패는 게임을 멈추지 않는다 */ }
+  try { if (!playBuf(name, arg) && SFX[name]) SFX[name](arg); } catch (e) { /* 소리 실패는 게임을 멈추지 않는다 */ }
 }

@@ -1,7 +1,8 @@
-// 부드러운 이펙트 층. pixelfx 가이드(선과 빛, 반투명 볼륨, 빠른 분출·느린 표류, 흰 히어로 프레임)를 따르되
-// 위치는 연속값으로 움직여 끊김 없이 흐른다. 입자 한 알은 월드 1px 크기의 선명한 사각형.
+// 이펙트 층. pixelfx 가이드(두 층: 색 + 가산 빛, 램프 단계, 빠른 분출·느린 표류, 흰 히어로 프레임)를 따른다.
+// 입자 위치는 연속값으로 흐르지만, 그릴 때는 전부 월드 1px 격자에 맞춘 픽셀(draw.js)로 찍는다.
 import { Rng, TAU, clamp, lerp } from './math.js';
 import { RAMP, toCss, at } from './color.js';
+import * as D from './draw.js';
 
 const css = (c) => (typeof c === 'string' ? c : toCss(c));
 const G = 420; // 월드 px/s²
@@ -67,69 +68,49 @@ export class Fx {
     this.texts = this.texts.filter((t) => t.t < t.life);
   }
 
+  // 모두 월드 1px 격자에 맞춘 픽셀로 그린다(draw.js). 색은 램프 단계로만 바뀐다.
   draw(ctx, v) {
-    const S = v.S, X = (x) => (x - v.cx) * S, Y = (y) => (y - v.cy) * S;
-    // 반투명 볼륨
+    // 반투명 볼륨(연기·먼지): 진짜 반투명 픽셀 원, 위쪽 밝은 단계
     for (const p of this.ps) if (p.k === 'puff') {
-      const u = p.t / p.life, rr = (p.r0 + u * 3) * S;
-      ctx.globalAlpha = p.a * (1 - u) ** 1.5;
-      ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), rr, 0, TAU); ctx.fill();
-      ctx.fillStyle = p.hi; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y) - rr * 0.35, rr * 0.6, 0, TAU); ctx.fill();
+      const u = p.t / p.life, rr = p.r0 + u * 3, a = p.a * (1 - u) ** 1.5;
+      D.disc(ctx, v, p.x, p.y, rr, p.c, a);
+      D.disc(ctx, v, p.x - rr * 0.15, p.y - rr * 0.35, rr * 0.6, p.hi, a);
     }
-    ctx.globalAlpha = 1;
     for (const p of this.ps) if (p.k === 'chunk') {
-      const u = p.t / p.life; ctx.globalAlpha = u > 0.75 ? (1 - u) / 0.25 : 1;
-      ctx.fillStyle = css(p.c); ctx.fillRect(X(p.x) - p.s * S / 2, Y(p.y) - p.s * S, p.s * S, p.s * S);
+      const u = p.t / p.life;
+      if (u > 0.8 && ((p.t * 30) | 0) % 2) continue; // 사라질 땐 깜빡이며
+      D.rect(ctx, v, p.x - p.s / 2, p.y - p.s, p.s, p.s, p.c);
     }
-    ctx.globalAlpha = 1;
-    // 빛 층(가산)
-    ctx.globalCompositeOperation = 'lighter';
-    for (const l of this.lights) {
-      const u = l.t / l.life, k = l.k * (1 - u) ** 2;
-      const g = ctx.createRadialGradient(X(l.x), Y(l.y), 0, X(l.x), Y(l.y), l.rad * S);
-      g.addColorStop(0, l.c); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = k; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X(l.x), Y(l.y), l.rad * S, 0, TAU); ctx.fill();
-    }
+    // 빛 층(가산, 계단식)
+    for (const l of this.lights) { const u = l.t / l.life; D.glow(ctx, v, l.x, l.y, l.rad, l.c, l.k * (1 - u) ** 2); }
+    // 불꽃: 속도 방향으로 늘어난 1px 선, 램프 색이 밝음→어두움으로 단계 이동
     for (const p of this.ps) if (p.k === 'spark') {
-      const u = p.t / p.life, c = at(p.ramp, 1 - u * 0.8);
-      const len = clamp(Math.hypot(p.vx, p.vy) * 0.025, 0.6, 4);
-      const n = Math.hypot(p.vx, p.vy) || 1;
-      ctx.globalAlpha = 1 - u * u; ctx.strokeStyle = toCss(c); ctx.lineWidth = S * 0.9; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(X(p.x), Y(p.y)); ctx.lineTo(X(p.x - (p.vx / n) * len), Y(p.y - (p.vy / n) * len)); ctx.stroke();
+      const u = p.t / p.life, c = at(p.ramp, 1 - u * 0.85), n = Math.hypot(p.vx, p.vy) || 1;
+      const len = clamp(n * 0.022, 0, 4);
+      D.line(ctx, v, p.x, p.y, p.x - (p.vx / n) * len, p.y - (p.vy / n) * len, c, 1);
     }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     for (const s of this.shapes) {
       const u = s.t / s.life;
       if (s.k === 'ring') {
-        const rr = lerp(2, s.r1, 1 - (1 - u) ** 3);
-        ctx.globalAlpha = 1 - u; ctx.strokeStyle = s.c; ctx.lineWidth = s.w * S * (1 - u * 0.6);
-        ctx.beginPath(); ctx.ellipse(X(s.x), Y(s.y), rr * S, rr * 0.3 * S, 0, 0, TAU); ctx.stroke();
+        const rr = lerp(2, s.r1, 1 - (1 - u) ** 3), w = u < 0.5 ? Math.max(1, Math.round(s.w)) : 1;
+        if (u > 0.75 && ((s.t * 30) | 0) % 2) continue;
+        D.ellipse(ctx, v, s.x, s.y, rr, Math.max(1, rr * 0.3), s.c, 1, w);
       } else if (s.k === 'arc') {
-        // 앞쪽 끝은 빠르게 뻗고, 꼬리는 뒤따라 사라진다
         const head = clamp(u * 2.2), tail = clamp((u - 0.25) * 1.6);
         const a0 = lerp(s.a0, s.a1, tail), a1 = lerp(s.a0, s.a1, head);
         if (a1 !== a0) {
-          ctx.globalAlpha = 1; ctx.strokeStyle = s.c; ctx.lineWidth = s.w * S * (1 - u * 0.5); ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.arc(X(s.x), Y(s.y), s.rad * S, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = S * 0.8;
-          ctx.beginPath(); ctx.arc(X(s.x), Y(s.y), s.rad * S, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+          D.arcPx(ctx, v, s.x, s.y, s.rad, Math.min(a0, a1), Math.max(a0, a1), s.c, Math.max(1, Math.round(s.w * (1 - u * 0.5))));
+          D.arcPx(ctx, v, s.x, s.y, s.rad - 0.5, Math.min(a0, a1), Math.max(a0, a1), '#ffffff', 1);
         }
       } else if (s.k === 'star') {
-        const z = s.size * (1 - u) * S;
-        ctx.globalAlpha = 1; ctx.fillStyle = s.c;
-        ctx.beginPath(); ctx.moveTo(X(s.x) - z, Y(s.y)); ctx.lineTo(X(s.x), Y(s.y) - z * 0.25); ctx.lineTo(X(s.x) + z, Y(s.y)); ctx.lineTo(X(s.x), Y(s.y) + z * 0.25); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(X(s.x), Y(s.y) - z); ctx.lineTo(X(s.x) + z * 0.25, Y(s.y)); ctx.lineTo(X(s.x), Y(s.y) + z); ctx.lineTo(X(s.x) - z * 0.25, Y(s.y)); ctx.fill();
+        // 십자 반짝임: 1px 팔이 줄어들고 가운데는 흰 칸
+        const z = Math.round(s.size * (1 - u));
+        if (z > 0) { D.line(ctx, v, s.x - z, s.y, s.x + z, s.y, s.c, 1); D.line(ctx, v, s.x, s.y - z, s.x, s.y + z, s.c, 1); if (z > 2) D.rect(ctx, v, s.x - 1, s.y - 1, 2, 2, '#ffffff'); }
       }
     }
-    ctx.globalAlpha = 1;
     for (const t of this.texts) {
-      const u = t.t / t.life, pop = t.t < 0.08 ? 1 + (1 - t.t / 0.08) * 0.6 : 1;
-      const size = (t.big ? 9 : 6) * S * 0.5 * pop;
-      ctx.font = `${Math.round(size)}px Galmuri11, 'Courier New', monospace`;
-      ctx.textAlign = 'center'; ctx.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1;
-      ctx.lineWidth = Math.max(2, S * 0.6); ctx.strokeStyle = '#1a0c14'; ctx.strokeText(t.txt, X(t.x), Y(t.y));
-      ctx.fillStyle = t.c; ctx.fillText(t.txt, X(t.x), Y(t.y));
+      const u = t.t / t.life, pop = t.t < 0.07 ? 2 : 1;
+      D.text(ctx, v, t.txt, t.x, t.y, t.c, { big: t.big, scale: pop, a: u > 0.75 ? ((t.t * 30) | 0) % 2 ? 0 : 1 : 1 });
     }
-    ctx.globalAlpha = 1;
   }
 }
