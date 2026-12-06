@@ -617,7 +617,9 @@ function enterGame() {
   scene = lobby(); refreshTop();
   $('startBtn').disabled = false;
   $('bootMsg').textContent = save.pulls || Object.keys(save.stages).length ? `묘지기 Lv ${save.necro.lv} · 이어서 해요` : '처음 오셨네요. 좀비 여섯이 기다리고 있어요';
-  window.__tmz = { save, startBattle, beginBattle, openPanel, doPull, playEvolve, toLobby, get scene() { return scene; }, get battle() { return battle; }, get mode() { return mode; } };
+  // 연출 확인용: 보석을 쓰지 않고 정해진 좀비로 뽑기 장면만 튼다. 예) __tmz.demoPull([187]) / __tmz.demoPull([1,2,…10])
+  const demoPull = (nos) => { const res = nos.map((no) => ({ no, grade: ROSTER[no][0], isNew: true, shards: 0 })); const nsp = NECRO[necroStage(save.necro.lv)]; closePanel(true); scene = res.length > 1 ? new Grave10Scene(res, Z, nsp) : new GraveScene(res[0], Z, nsp); scene.onDone = () => swap(() => showPullSummary(res)); setMode('cine'); };
+  window.__tmz = { save, startBattle, beginBattle, openPanel, doPull, demoPull, playEvolve, toLobby, get scene() { return scene; }, get battle() { return battle; }, get mode() { return mode; } };
   if (q.has('skip') || q.get('go') || q.get('panel')) { setMode('lobby'); refreshTop(); }
   if (q.get('go')) { const [rid, d] = q.get('go').split(':'); beginBattle(rid, +d || 0); }
   if (q.get('panel')) openPanel(q.get('panel'));
