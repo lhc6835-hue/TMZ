@@ -1,6 +1,6 @@
 // 망자의 군주: 타이틀 → 로비 → 출격/덱/도감/뽑기/묘지기 → 전투 → 결과(보상·진화). 화면 하나, 캔버스 하나.
 // 캔버스에는 지금 장면(scene: 로비 / 전투 / 연출)이 그려지고, 메뉴와 HUD는 그 위의 HTML이다.
-// 화면이 바뀔 때는 디더 안개(ui/fade.js)가 덮었다 걷히고, 테두리·아이콘은 ui/pixels.js가 코드로 그린다.
+// 화면이 바뀔 때는 픽셀 아이리스(ui/fade.js)가 닫혔다 열리고, 테두리·아이콘은 ui/pixels.js가 코드로 그린다.
 import { loadZombies, loadBoss, loadNecro } from './core/sprites.js';
 import { Battle, paintBackground, FIELD, MAX_UNITS } from './game/battle.js';
 import { Body } from './game/body.js';
