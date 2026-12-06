@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>보스 리그 점검</title>
+<style>body{margin:0;background:#222;color:#ddd;font:12px sans-serif}canvas{display:block;image-rendering:pixelated}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// 보스 리그 점검표: 맨 왼쪽은 뼈 가중치 색칠, 오른쪽은 각 패턴을 시간순으로 찍은 필름.
+import { REGIONS } from '../src/data/bosses.js';
+import { loadBoss } from '../src/core/sprites.js';
+import { Boss } from '../src/game/boss.js';
+const q = new URLSearchParams(location.search);
+const S = +(q.get('s') || 3), COLS = 9, CW = 64, CH = 58;
+const noop = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : noop), apply: () => noop });
+const regs = REGIONS.filter((r) => !r.locked);
+const pats = { ice_golem: ['iceSlam', 'iceIcicle', 'iceBreath', 'iceSpikeLine', 'hit', 'groggy'], slime_horror: ['slimeSweep', 'slimeAcid', 'slimeDevour', 'slimeBurst', 'hit', 'groggy'], rock_golem: ['rockBoulder', 'rockQuake', 'rockFissure', 'rockCore', 'hit', 'groggy'] };
+const rows = regs.reduce((a, r) => a + pats[r.boss].length, 0);
+const cv = document.getElementById('c'); cv.width = (COLS + 1) * CW * S; cv.height = rows * CH * S;
+const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+const mod = await import('../src/game/boss.js');
+let row = 0;
+const HUES = [0, 30, 60, 120, 180, 220, 280, 320];
+for (const rg of regs) {
+  const sp = await loadBoss('../assets/bosses/' + rg.file, undefined, rg.flip);
+  for (const name of pats[rg.boss]) {
+    const B = new Proxy({ scale: { hp: 1, atk: 1 }, units: [], necro: { x: 38, y: 142 }, time: 0, fx: noop, boss: null }, { get: (t, k) => (k in t ? t[k] : noop) });
+    const bs = new Boss(rg, 0, B, sp); B.boss = bs; bs.next = 1e9;
+    const keys = mod.__PAT && mod.__PAT[name];
+    if (name === 'hit') { bs.hit(1); } else if (name === 'groggy') { bs.groggy(); } else bs.play(keys.call(bs, B));
+    const oy = row * CH * S;
+    ctx.fillStyle = row % 2 ? '#2a2a32' : '#30303a'; ctx.fillRect(0, oy, cv.width, CH * S);
+    ctx.fillStyle = '#ccc'; ctx.font = `${4 * S}px sans-serif`; ctx.fillText(name, 2 * S, oy + 6 * S);
+    // 가중치 색칠
+    if (row === 0 || pats[rg.boss][0] === name) {
+      const rig = bs.rig;
+      for (const q of rig.pix) { let r = 0, g = 0, b = 0; for (const ci of q.c) rig.cw[ci].forEach((w, k) => { const h = HUES[k % 8] * Math.PI / 180; r += w / 4 * (0.5 + 0.5 * Math.cos(h)); g += w / 4 * (0.5 + 0.5 * Math.cos(h - 2.1)); b += w / 4 * (0.5 + 0.5 * Math.cos(h + 2.1)); }); ctx.fillStyle = `rgb(${r * 255},${g * 255},${b * 255})`; ctx.fillRect((8 + rig.cx[q.c[0]]) * S, oy + (8 + rig.cy[q.c[0]]) * S, S, S); }
+    }
+    const dur = name === 'hit' ? 0.8 : name === 'groggy' ? 1.6 : (keys ? keys.call(bs, B).slice(-1)[0][0] + 0.4 : 2);
+    for (let c = 0; c < COLS; c++) {
+      const tt = (c / (COLS - 1)) * dur;
+      while (bs._t === undefined ? (bs._t = 0, true) : bs._t < tt) { bs.update(1 / 60); bs._t += 1 / 60; }
+      const v = { S, cx: bs.x - ((c + 1) * CW + CW / 2), cy: bs.y - (row * CH + CH - 6) };
+      bs.draw(ctx, v);
+      ctx.fillStyle = '#888'; ctx.fillText(tt.toFixed(2), ((c + 1) * CW + 2) * S, oy + (CH - 1) * S);
+    }
+    row++;
+  }
+}
+document.title = 'done';
+</script></body></html>

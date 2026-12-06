@@ -192,7 +192,7 @@ function buildDeckPanel() {
   Z = await loadZombies();
   necro = makeNecroSprite();
   for (const rg of REGIONS.filter((r) => !r.locked)) {
-    bossSprites[rg.id] = await loadBoss('assets/bosses/' + rg.file);
+    bossSprites[rg.id] = await loadBoss('assets/bosses/' + rg.file, undefined, rg.flip);
     bgs[rg.id] = paintBackground(rg, rg.id.length * 7);
   }
   buildRegions();

@@ -33,8 +33,12 @@ export async function loadZombies(base = 'assets/zombies/') {
   return { list: cat.map((z) => byNo[z.no]), byNo, byId };
 }
 
-export async function loadBoss(file, anchorY = 0.965) {
-  const img = await loadImage(file);
+export async function loadBoss(file, anchorY = 0.965, flip = false) {
+  let img = await loadImage(file);
+  if (flip) { // 보스가 왼쪽(좀비 쪽)을 보도록 그림을 좌우로 뒤집는다
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d'); g.translate(img.width, 0); g.scale(-1, 1); g.drawImage(img, 0, 0); img = c;
+  }
   const f = cut(img, 0, 0, img.width, img.height, 3);
   return { ...f, ax: img.width / 2, ay: Math.round(img.height * anchorY) + 1 };
 }
