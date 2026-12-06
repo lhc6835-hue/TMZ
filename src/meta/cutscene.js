@@ -34,13 +34,14 @@ function drawZombie(ctx, v, sp, x, y, o = {}) {
 }
 
 // 밤 묘지 배경을 한 번 칠해 둔다(달, 언덕, 먼 비석, 죽은 나무). 매 프레임 비와 촛불만 더한다.
-export function paintNight(seed, red) {
+export function paintNight(seed, red, hz = 128) {
+  const o = hz - 128; // 지평선을 올리면 언덕·나무·땅이 함께 올라간다
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const v = { S: 1, cx: 0, cy: 0 }, r = new Rng(seed);
   const sky = red ? ['#12060a', '#240a12', '#3a1018', '#561a20'] : ['#07060f', '#0e0c1c', '#171428', '#231c36'];
-  [0, 34, 66, 92].forEach((y0, i) => D.rect(g, v, 0, y0, W, 120 - y0, sky[i]));
+  [0, 34, 66, 92].forEach((y0, i) => D.rect(g, v, 0, Math.round(y0 * hz / 128), W, H, sky[i]));
   // 별: 몇 개만, 일부는 두 칸짜리
-  for (let i = 0; i < 46; i++) { const x = r.int(0, W - 1), y = r.int(0, 80); D.rect(g, v, x, y, 1, 1, r.chance(0.2) ? '#fff6e0' : '#6a6488'); }
+  for (let i = 0; i < 46; i++) { const x = r.int(0, W - 1), y = r.int(0, 80 + o); D.rect(g, v, x, y, 1, 1, r.chance(0.2) ? '#fff6e0' : '#6a6488'); }
   // 달과 달무리
   const mc = red ? '#ff6a5a' : '#f4ecd0', mx = 236, my = 40;
   D.disc(g, v, mx, my, 22, red ? '#3a0c14' : '#1c1a30', 0.6);
@@ -49,24 +50,26 @@ export function paintNight(seed, red) {
   D.disc(g, v, mx + 3, my - 2, 3, red ? '#e04a44' : '#d8ceb0'); D.disc(g, v, mx - 4, my + 3, 2, red ? '#e04a44' : '#d8ceb0');
   // 먼 언덕 두 겹
   for (let x = 0; x < W; x++) {
-    const h1 = 104 + Math.sin(x * 0.021 + seed) * 6 + Math.sin(x * 0.057) * 3;
-    const h2 = 116 + Math.sin(x * 0.033 + 2) * 4;
+    const h1 = 104 + o + Math.sin(x * 0.021 + seed) * 6 + Math.sin(x * 0.057) * 3;
+    const h2 = 116 + o + Math.sin(x * 0.033 + 2) * 4;
     D.rect(g, v, x, Math.round(h1), 1, H, red ? '#1e0a10' : '#120f1e');
     D.rect(g, v, x, Math.round(h2), 1, H, red ? '#2a0e14' : '#1a1626');
   }
   // 먼 비석 실루엣
-  for (let i = 0; i < 9; i++) { const x = r.int(4, W - 10), y = r.int(108, 118), w = r.int(3, 5), h = r.int(5, 9); D.rect(g, v, x, y - h, w, h, red ? '#3a121a' : '#262038'); D.rect(g, v, x, y - h - 1, w - 2, 1, red ? '#3a121a' : '#262038'); }
+  for (let i = 0; i < 9; i++) { const x = r.int(4, W - 10), y = r.int(108 + o, 118 + o), w = r.int(3, 5), h = r.int(5, 9); D.rect(g, v, x, y - h, w, h, red ? '#3a121a' : '#262038'); D.rect(g, v, x, y - h - 1, w - 2, 1, red ? '#3a121a' : '#262038'); }
   // 죽은 나무
-  const tx = 34; D.rect(g, v, tx, 72, 3, 52, '#0a0810');
-  [[tx + 2, 84, tx + 18, 70], [tx + 1, 92, tx - 14, 80], [tx + 12, 76, tx + 20, 78], [tx - 8, 84, tx - 12, 74]].forEach(([a, b, c2, d]) => D.line(g, v, a, b, c2, d, '#0a0810', 1));
+  const tx = 34; D.rect(g, v, tx, 72 + o, 3, 52, '#0a0810');
+  [[tx + 2, 84, tx + 18, 70], [tx + 1, 92, tx - 14, 80], [tx + 12, 76, tx + 20, 78], [tx - 8, 84, tx - 12, 74]].forEach(([a, b, c2, d]) => D.line(g, v, a, b + o, c2, d + o, '#0a0810', 1));
   // 앞 땅
-  D.rect(g, v, 0, 128, W, H, '#1e1a24'); D.rect(g, v, 0, 128, W, 1, '#2e2836');
-  for (let i = 0; i < 70; i++) D.rect(g, v, r.int(0, W), r.int(130, H), r.int(1, 3), 1, r.chance(0.5) ? '#2a2432' : '#16121c');
+  D.rect(g, v, 0, hz, W, H, '#1e1a24'); D.rect(g, v, 0, hz, W, 1, '#2e2836');
+  // 땅이 넓으면 가까울수록 진해지는 띠를 깐다
+  for (let y = hz + 8, k = 0; y < H; y += 10 + k * 4, k++) D.rect(g, v, 0, y, W, H, ['#1c1822', '#1a1620', '#17131c', '#14111a', '#120f17'][Math.min(4, k)]);
+  for (let i = 0; i < 70; i++) D.rect(g, v, r.int(0, W), r.int(hz + 2, H), r.int(1, 3), 1, r.chance(0.5) ? '#2a2432' : '#16121c');
   return c;
 }
 
 // 흙무덤과 비석. lift는 들썩임, crack은 비석의 금(0~1), col은 금빛
-function drawGrave(ctx, v, x, y, sc, o = {}) {
+export function drawGrave(ctx, v, x, y, sc, o = {}) {
   const k = sc;
   // 비석
   const sw = Math.round(14 * k), sh = Math.round(18 * k), sx = x - sw / 2, sy = y - Math.round(12 * k) - sh;
@@ -87,7 +90,7 @@ function drawGrave(ctx, v, x, y, sc, o = {}) {
 }
 
 // 촛불 하나: 몸통 + 일렁이는 불꽃 + 빛
-function drawCandle(ctx, v, x, y, col, lit, t, seed) {
+export function drawCandle(ctx, v, x, y, col, lit, t, seed) {
   D.rect(ctx, v, x - 1, y - 4, 2, 4, '#d8ccb4'); D.rect(ctx, v, x - 1, y - 4, 1, 4, '#f0e6d0');
   if (lit <= 0) return;
   const fl = Math.sin(t * 13 + seed * 7) > 0.2 ? 1 : 0, s = clamp(lit * 3);
