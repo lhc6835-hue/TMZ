@@ -1,0 +1,195 @@
+{
+ "count": 8,
+ "bosses": [
+  {
+   "no": 1,
+   "id": "ice_golem",
+   "name": "얼음 골렘",
+   "description": "가시 돋친 얼음 덩어리 거인",
+   "width": 45,
+   "height": 43,
+   "png": "png/01_ice_golem.png",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9651
+   },
+   "palette": [
+    "#3a79a2",
+    "#589ac0",
+    "#5d4249",
+    "#66aacf",
+    "#77b9d9",
+    "#96d1e8",
+    "#b1e2f4",
+    "#d8f6fe",
+    "#fefefe"
+   ]
+  },
+  {
+   "no": 2,
+   "id": "slime_horror",
+   "name": "점액 공포체",
+   "description": "보라 촉수가 섞인 녹색 점액 괴물",
+   "width": 43,
+   "height": 37,
+   "png": "png/02_slime_horror.png",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9595
+   },
+   "palette": [
+    "#198b4e",
+    "#20a44e",
+    "#261b1d",
+    "#27c54b",
+    "#598762",
+    "#5d2b6e",
+    "#5d4249",
+    "#66ef59",
+    "#724384",
+    "#a73931"
+   ]
+  },
+  {
+   "no": 3,
+   "id": "rock_golem",
+   "name": "용암 바위 골렘",
+   "description": "갈라진 틈으로 용암이 흐르는 바위 거인",
+   "width": 45,
+   "height": 38,
+   "png": "png/03_rock_golem.png",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9605
+   },
+   "palette": [
+    "#52270f",
+    "#5d4249",
+    "#6c330e",
+    "#904610",
+    "#a84c08",
+    "#bb8328",
+    "#d0620a",
+    "#dfa93f",
+    "#f87f12",
+    "#fd9a35"
+   ]
+  },
+  {
+   "no": 4,
+   "id": "dark_knight",
+   "name": "암흑 기사",
+   "description": "그림자가 흩날리는 뿔 투구의 기사",
+   "width": 55,
+   "height": 44,
+   "png": "png/04_dark_knight.png",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9659
+   },
+   "palette": [
+    "#1d2c45",
+    "#261b1d",
+    "#37294c",
+    "#4f3e6a",
+    "#5d4249",
+    "#fd0629"
+   ]
+  },
+  {
+   "no": 5,
+   "id": "fire_demon",
+   "name": "화염 마신",
+   "description": "불길에 휩싸인 근육질 악마",
+   "width": 43,
+   "height": 42,
+   "png": "png/05_fire_demon.png",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9643
+   },
+   "palette": [
+    "#5d4249",
+    "#730e1f",
+    "#d23226",
+    "#fd550d",
+    "#fe9f30",
+    "#fefd83"
+   ]
+  },
+  {
+   "no": 6,
+   "id": "abyss_spawn",
+   "name": "심연의 눈알 괴수",
+   "description": "눈이 여럿 달린 보라 촉수 괴수",
+   "width": 49,
+   "height": 41,
+   "png": "png/06_abyss_spawn.png",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9634
+   },
+   "palette": [
+    "#261b1d",
+    "#32074c",
+    "#4f1675",
+    "#5d4249",
+    "#8133aa",
+    "#c856da",
+    "#cb69e6",
+    "#eb58ce",
+    "#fca9fd",
+    "#fdc8fe",
+    "#fff2fc"
+   ]
+  },
+  {
+   "no": 7,
+   "id": "aqua_mech",
+   "name": "청색 강철 거신",
+   "description": "집게 손의 중장갑 로봇",
+   "width": 43,
+   "height": 37,
+   "png": "png/07_aqua_mech.png",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9595
+   },
+   "palette": [
+    "#024b6b",
+    "#025b7e",
+    "#1283a8",
+    "#17e6f4",
+    "#261b1d",
+    "#28ced9",
+    "#5d4249",
+    "#92f6fa",
+    "#befefd",
+    "#f4fefd"
+   ]
+  },
+  {
+   "no": 8,
+   "id": "gold_demon",
+   "name": "황금 마왕",
+   "description": "날개와 큰 뿔, 황금 검의 마왕",
+   "width": 50,
+   "height": 40,
+   "png": "png/08_gold_demon.png",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9625
+   },
+   "palette": [
+    "#261b1d",
+    "#2e1f01",
+    "#5d4249",
+    "#7b5703",
+    "#b4800f",
+    "#c68d10",
+    "#e6b02d",
+    "#f0c960"
+   ]
+  }
+ ]
+}

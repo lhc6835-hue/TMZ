@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMZ 모션 테스트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #120a10; overflow: hidden; font-family: Galmuri11, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+  .bar { position: fixed; left: 12px; top: 12px; display: flex; gap: 8px; }
+  button { font: inherit; color: #f4e6d0; background: #2a1c26; border: 2px solid #6a4a5a; padding: 6px 12px; cursor: pointer; }
+  button:hover { background: #3a2834; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div class="bar"><button id="slow">느리게 보기</button><button id="pause">일시정지</button><button id="again">다시 소환</button></div>
+<script type="module" src="src/lab.js"></script>
+</body>
+</html>
