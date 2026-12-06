@@ -229,4 +229,4 @@ export const ELEMENTS = {
 };
 
 // 이번 빌드에서 전투 구현이 끝난 좀비. 나머지는 도감에 "봉인"으로 나온다.
-export const IMPLEMENTED_UPTO = 40;
+export const IMPLEMENTED_UPTO = 200;

@@ -95,7 +95,7 @@ export class Unit {
     if (this.invuln > 0) { this.B.fx.number(this.x, this.y - 14, '무적', { color: '#bfe8ff' }); return 0; }
     const bl = this.B.boss.st.blind;
     if (bl && R.chance(bl.v)) { this.B.fx.number(this.x, this.y - 14, 'MISS', { color: '#c8c0a8' }); return 0; }
-    for (const b of this.buffs) if (b.evade && R.chance(b.evade)) { this.B.fx.number(this.x, this.y - 14, '회피', { color: b.evadeC || '#c8d8e8' }); this.body.kick('ox', -20); return 0; }
+    for (const b of this.buffs) if (b.evade && R.chance(b.evade)) { this.B.fx.number(this.x, this.y - 14, '회피', { color: b.evadeC || '#c8d8e8' }); this.body.kick('ox', -20); if (b.onEvade) b.onEvade(this); return 0; }
     if (this.kit.onHurt) dmg = this.kit.onHurt(this, dmg, o) ?? dmg;
     const sh = this.mem.share;
     if (sh && sh.t > 0 && !o.shared && !sh.to.dead && sh.to !== this) { const s = dmg * sh.k; dmg -= s; sh.to.takeHit(s, { ...o, shared: true, knock: 0.2 }); if (sh.onShare) sh.onShare(s); }

@@ -81,6 +81,7 @@ export function applyResult(r) {
     out.newStars = Math.max(0, r.stars - prev.stars);
     out.gems += out.newStars * STAR_GEMS;
     out.dust = Math.round(sc.dust * (0.7 + 0.15 * r.stars));
+    if (r.stats?.treasure) out.dust = Math.round(out.dust * (1 + 0.25 * Math.min(4, r.stats.treasure))); // 해적 좀비의 보물 지도
     out.xp = Math.round(sc.xp * (1 + 0.2 * r.stars));
     save.stages[key] = { stars: Math.max(prev.stars, r.stars), best: prev.best ? Math.min(prev.best, Math.round(r.time)) : Math.round(r.time), clears: prev.clears + 1 };
   } else {

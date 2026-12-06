@@ -280,7 +280,7 @@ let codexSel = 1, codexFilter = 'all';
 function drawCodex(fresh) {
   const own = Object.keys(save.owned).length;
   const scroll = $('panelBody').querySelector('.cgrid')?.scrollTop || 0;
-  const body = head('도감', `깨운 좀비 <b>${own}</b> / 200 · 봉인된 좀비는 업데이트마다 풀려요`);
+  const body = head('도감', `깨운 좀비 <b>${own}</b> / 200${IMPLEMENTED_UPTO < 200 ? " · 봉인된 좀비는 업데이트마다 풀려요" : " · 무덤 깨우기에서 모두 만날 수 있어요"}`);
   const wrap = el('div', 'codex');
   const left = el('div', 'codex-left');
   const tabs = el('div', 'tabs');
