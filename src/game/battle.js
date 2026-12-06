@@ -3,7 +3,7 @@ import { Boss } from './boss.js';
 import { Unit } from './unit.js';
 import { Body } from './body.js';
 import { KITS } from '../data/kits.js';
-import { REGIONS, diffScale } from '../data/bosses.js';
+import { REGIONS, diffScale, BOSS_BAL } from '../data/bosses.js';
 import { GRADES, ROSTER } from '../data/roster.js';
 import { Fx } from '../core/fx.js';
 import { R, clamp, lerp, TAU, noise1, hash2 } from '../core/math.js';
@@ -178,7 +178,7 @@ export class Battle {
       if (guard && guard !== u && u.x < guard.x && Math.abs(u.y - guard.y) < 22) d *= 0.5;
       u.takeHit(d, o);
     }
-    if (o.necro !== false && this.inZone(z, this.necro.x, this.necro.y) && o.necro) this.hurtNecro(dmg * 0.4);
+    if (o.necro !== false && this.inZone(z, this.necro.x, this.necro.y) && o.necro) this.hurtNecro(this.necro.maxHp * BOSS_BAL.necro * (1 + 0.12 * this.diff) * (dmg / Math.max(1, this.boss.atk))); // 보스 공격력이 아니라 묘지기 체력 비율로
   }
   hurtNecro(d) {
     const n = this.necro; n.hp = Math.max(0, n.hp - d);

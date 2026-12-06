@@ -134,7 +134,7 @@ export const REGIONS = [
   {
     id: 'throne', name: '황금 왕좌', boss: 'gold_demon', file: '08_gold_demon.png', bossName: '황금 마왕',
     sky: ['#1a1004', '#3a2408', '#7a5010', '#d0a030'], ground: ['#5a4a2a', '#4a3a1e', '#342814', '#20180c'], fog: '#ffe27a', prop: 'pillar',
-    weak: ['dark'], resist: ['holy', 'fire'], hp: 31000, atk: 27, def: 0.2, hw: 14, top: 40,
+    weak: ['dark'], resist: ['holy', 'fire'], hp: 29000, atk: 24, def: 0.2, hw: 14, top: 40,
     rig: {
       fallback: 'torso',
       bones: {
@@ -156,3 +156,17 @@ export const REGIONS = [
 
 export const DIFFS = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ'];
 export const diffScale = (d) => ({ hp: 1 + 0.75 * d + 0.25 * d * d, atk: 1 + 0.35 * d, gems: 120 + 60 * d, dust: 120 + 90 * d, xp: 40 + 25 * d });
+
+// 보스 밸런스 손잡이. 여기 숫자만 바꾸면 모든 보스에 한꺼번에 적용된다.
+export const BOSS_BAL = {
+  atk: 6,           // 보스 공격력 배율
+  hp: 1.45,         // 보스 체력 배율
+  tierHp: 0.1,       // 지역이 하나 뒤로 갈 때마다 체력 +10%
+  tierAtk: 0.28,     // 지역이 하나 뒤로 갈 때마다 공격력 +28%
+  rest: [1.5, 1.05], // 패턴 사이 쉬는 시간(1페이즈, 2페이즈)
+  restRand: 0.6,     // 쉬는 시간 흔들림
+  stagger: 220,      // 첫 경직까지 필요한 경직치
+  stagGrow: 1.5,     // 경직이 터질 때마다 다음 경직치 배율
+  groggy: 2.6,       // 경직 시간(초)
+  necro: 0.16,       // 묘지기가 장판에 같이 맞을 때 잃는 최대 체력 비율(보스 기본 공격 1회 기준)
+};

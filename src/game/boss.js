@@ -10,6 +10,7 @@ import { RAMP } from '../core/color.js';
 import { sfx } from '../core/audio.js';
 import * as D from '../core/draw.js';
 import { Rig } from './rig.js';
+import { BOSS_BAL, REGIONS } from '../data/bosses.js';
 import { IDLE2, DRAW2, PATTERNS2, PHASE2_2, PASSIVE2, PAT2 } from './boss2.js';
 
 const GLOBAL = ['ox', 'oy', 'sx', 'sy', 'lean'];
@@ -20,10 +21,11 @@ export class Boss {
     this.def = def; this.B = B; this.sp = sp; this.rig = new Rig(sp, def.rig);
     this.x = 252; this.y = 146; this.hw = def.hw; this.top = def.top;
     const sc = B.scale;
-    this.maxHp = Math.round(def.hp * sc.hp); this.hp = this.maxHp;
-    this.atk = def.atk * sc.atk; this.defense = def.def; this.diff = diff;
+    const tier = Math.max(0, REGIONS.indexOf(def)); // 0 = 첫 지역
+    this.maxHp = Math.round(def.hp * sc.hp * BOSS_BAL.hp * (1 + BOSS_BAL.tierHp * tier)); this.hp = this.maxHp;
+    this.atk = def.atk * sc.atk * BOSS_BAL.atk * (1 + BOSS_BAL.tierAtk * tier); this.defense = def.def; this.diff = diff;
     this.st = {};
-    this.stagger = 0; this.staggerMax = 100; this.groggyT = 0;
+    this.stagger = 0; this.staggerMax = BOSS_BAL.stagger; this.groggyT = 0;
     this.flashT = 0; this.freezeT = 0; this.t = 0;
     this.ch = {};
     for (const n of GLOBAL) this.ch[n] = new Spring(n === 'sx' || n === 'sy' ? 1 : 0, 120, 14);
@@ -83,7 +85,7 @@ export class Boss {
     if (this.stagger >= this.staggerMax) this.groggy();
   }
   groggy() {
-    this.stagger = 0; this.staggerMax *= 1.35; this.groggyT = 3;
+    this.stagger = 0; this.staggerMax *= BOSS_BAL.stagGrow; this.groggyT = BOSS_BAL.groggy;
     this.cancel(); this.idleW.t = 0;
     this.pose({ 'torso.r': 0.12, 'torso.y': 1.5, 'head.r': 0.22, 'head.y': 2.5, 'armL.r': -0.2, 'armR.r': -0.15, sy: 0.9, sx: 1.05, oy: -1 }, 240, 10);
     this.B.onGroggy();
@@ -124,7 +126,7 @@ export class Boss {
         if (p) this.pose(p, k, d);
         if (fn) fn.call(this);
       }
-      if (this.keys && this.ki >= this.keys.length) { this.keys = null; this.rest(); this.idleW.t = 1; this.next = (this.phase === 2 ? 1.4 : 2.0) + R.range(0, 0.8); }
+      if (this.keys && this.ki >= this.keys.length) { this.keys = null; this.rest(); this.idleW.t = 1; this.next = BOSS_BAL.rest[this.phase === 2 ? 1 : 0] + R.range(0, BOSS_BAL.restRand); }
     } else {
       this.next -= sdt;
       if (this.next <= 0) this.choose();
