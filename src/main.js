@@ -680,6 +680,15 @@ function enterGame() {
   swap(() => { setMode('lobby'); refreshTop(); if (audio.on) bgm('lobby'); });
 }
 
+function loadBg(id) {
+  return new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = FIELD.W; c.height = FIELD.H; c.getContext('2d').drawImage(im, 0, 0, FIELD.W, FIELD.H); ok(c); };
+    im.onerror = () => ok(null);
+    im.src = `assets/backgrounds/${id}.png`;
+  });
+}
+
 // ═════════ 부팅 ═════════
 (async () => {
   setMode('title'); $('startBtn').disabled = true;
@@ -689,8 +698,11 @@ function enterGame() {
   const fonts = document.fonts ? Promise.all(['8px Galmuri7', '10px Galmuri9', '12px Galmuri11', '14px Galmuri14'].map((f) => document.fonts.load(f).catch(() => {}))) : null;
   [Z, NECRO, MIN] = await Promise.all([loadZombies(), loadNecro(NECRO_STAGES), loadMinions(), fonts]);
   $('bootMsg').textContent = '재앙들이 눈을 뜨는 중…';
-  await Promise.all(PLAYABLE.map(async (rg) => { bossSprites[rg.id] = await loadBoss('assets/bosses/' + rg.file, undefined, rg.flip); }));
-  for (const rg of PLAYABLE) bgs[rg.id] = paintBackground(rg, rg.id.length * 7);
+  await Promise.all(PLAYABLE.map(async (rg) => {
+    // 보스 그림과 지역 배경(assets/backgrounds/<지역>.png, 320×180)을 함께 받는다. 배경을 못 받으면 예전처럼 코드로 그린다
+    const [sp, bg] = await Promise.all([loadBoss('assets/bosses/' + rg.file, undefined, rg.flip), loadBg(rg.id)]);
+    bossSprites[rg.id] = sp; bgs[rg.id] = bg || paintBackground(rg, rg.id.length * 7);
+  }));
   // 개발용 주소 매개변수: ?lv=46 묘지기 레벨, ?gems=9999 영혼석, ?go=frost:0 보스 / ?go=frost:0:2 잡몹 3구역 바로 전투, ?panel=codex, ?skip 타이틀 건너뛰기
   const q = new URLSearchParams(location.search);
   if (q.get('lv')) { save.necro.lv = clamp(+q.get('lv'), 1, NECRO_MAX_LV); save.necro.xp = 0; }

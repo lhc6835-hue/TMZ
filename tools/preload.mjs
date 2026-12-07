@@ -13,7 +13,7 @@ const seen = new Set(), order = [];
 const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
 // 부팅 때 바로 쓰는 데이터·그림도 같이 미리 받는다(fetch는 crossorigin, 그림은 없이: 실제 요청과 모드가 같아야 재사용된다)
 const data = [];
-for (const d of ['assets/zombies', 'assets/necro', 'assets/minions', 'assets/bosses']) for (const f of readdirSync(join(ROOT, d)).sort()) {
+for (const d of ['assets/zombies', 'assets/necro', 'assets/minions', 'assets/bosses', 'assets/backgrounds']) for (const f of readdirSync(join(ROOT, d)).sort()) {
   if (f.endsWith('.json') && f !== 'bosses_pixel.json') data.push(`<link rel="preload" href="${d}/${f}" as="fetch" crossorigin>`);
   else if (f.endsWith('.png')) data.push(`<link rel="preload" href="${d}/${f}" as="image">`);
 }
