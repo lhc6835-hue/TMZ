@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 const ROOT = new URL('../../', import.meta.url).pathname;
 const list = (d) => readdirSync(join(ROOT, d)).flatMap((f) => { const p = join(d, f); return statSync(join(ROOT, p)).isDirectory() ? list(p) : [p]; });
-const embed = ['index.html', 'manifest.webmanifest', ...list('css'), ...list('src').filter((f) => !f.endsWith('lab.js')), ...list('assets/zombies'), ...list('assets/necro'), ...list('assets/minions'), ...list('assets/bosses'), 'assets/audio/sfx.json', 'assets/fonts/galmuri.css'];
+const embed = ['index.html', 'manifest.webmanifest', ...list('css'), ...list('src').filter((f) => !f.endsWith('lab.js')), ...list('assets/zombies'), ...list('assets/necro'), ...list('assets/minions'), ...list('assets/bosses'), ...list('assets/backgrounds'), 'assets/audio/sfx.json', 'assets/fonts/galmuri.css'];
 const files = {};
 for (const f of embed) { const b = readFileSync(join(ROOT, f)); files[f] = [b.toString('base64'), createHash('sha1').update(b).digest('hex').slice(0, 16)]; }
 const src = readFileSync(join(ROOT, 'tools/cf/worker.js'), 'utf8').replace('const EMBED = {};', 'const EMBED = ' + JSON.stringify(files) + ';');
