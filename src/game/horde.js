@@ -25,7 +25,7 @@ const PAL = {
 const KIND = {
   g: { hp: 1, atk: 0.13, rate: 1.1, spd: 15, range: 0, necro: 0.035, sc: 1 },
   r: { hp: 0.55, atk: 0.07, rate: 0.7, spd: 30, range: 0, necro: 0.025, sc: 1 },
-  b: { hp: 3.2, atk: 0.3, rate: 1.9, spd: 9, range: 0, necro: 0.08, sc: 1.3 },
+  b: { hp: 2.5, atk: 0.3, rate: 1.9, spd: 9, range: 0, necro: 0.08, sc: 1.3 },
   s: { hp: 0.8, atk: 0.11, rate: 1.7, spd: 13, range: 66, necro: 0.03, sc: 1 },
   x: { hp: 0.5, atk: 0.45, rate: 1, spd: 26, range: 0, necro: 0.07, sc: 1 },   // 자폭: 닿으면 터진다
   h: { hp: 0.7, atk: 0, rate: 2.4, spd: 14, range: 50, necro: 0, sc: 1 },       // 수리: 다친 동료를 고친다
@@ -42,14 +42,15 @@ export function regionMinions(region) {
 export function pickMinion(pool, L, s, w, i) { const p = pool[L.toLowerCase()].length ? pool[L.toLowerCase()] : pool.g; return p[(s * 2 + w + i * 3) % p.length]; }
 // 구역(0~4)마다 몰려오는 무리. 글자: g 졸병 r 날쌘이 b 덩치 s 술사, 대문자는 정예(크고 단단함)
 export const WAVES = [
-  ['ggg', 'rggr'],
-  ['gggs', 'rrgg', 'ggsb'],
-  ['ggrr', 'gsgs', 'bggr'],
-  ['rrrr', 'ggssg', 'bgsgb'],
-  ['ggsrr', 'bggss', 'rrgggs', 'GBsgsB'],
+  ['gggg', 'rrggg', 'ggsgg'],
+  ['ggggs', 'rrrgg', 'ggsbg', 'rrggs'],
+  ['ggrrg', 'gsgsg', 'bggrr', 'ggssgb'],
+  ['rrrrrr', 'ggssgg', 'bgsgbg', 'rrggsss', 'bbggr'],
+  ['ggsrrg', 'bggssg', 'rrgggsr', 'bgsgsbg', 'GBsgsrB'],
 ];
-// 잡몹 손잡이: 구역 전체 체력 = hp × 필요 전력, 기본 공격 = atk × 필요 전력 (난이도 배율은 따로 곱한다)
-export const HORDE_BAL = { hp: 15000, atk: 160, stageHp: 0.06 };
+// 잡몹 손잡이: 졸병 한 마리 체력 = mobHp × 필요 전력(아군 좀비와 비슷한 수준), 기본 공격 = atk × 필요 전력. 난이도 배율은 따로 곱한다.
+// 잡몹은 하나하나 약하고, 대신 여럿이 몰려온다.
+export const HORDE_BAL = { mobHp: 200, atk: 160, stageHp: 0.06, hpExp: 1.75, atkExp: 1.45 };
 export { STAGES };
 
 class Mob {
@@ -79,13 +80,13 @@ export class Horde {
   constructor(region, stage, B) {
     this.horde = true; this.def = region; this.B = B; this.stage = stage;
     const sc = B.scale, tier = Math.max(0, REGIONS.indexOf(region)), P = this.power = stagePower(tier, stage);
-    this.atk = HORDE_BAL.atk * P * sc.atk;
+    this.atk = HORDE_BAL.atk * Math.pow(P, HORDE_BAL.atkExp) * sc.atk;
     this.defense = (region.def || 0) * 0.5; this.diff = B.diff;
     // 무리 구성과 체력 배분
     this.waves = WAVES[Math.min(stage, WAVES.length - 1)].map((w) => [...w]);
-    const weight = (c) => KIND[c.toLowerCase()].hp * (c === c.toUpperCase() ? 2.4 : 1);
+    const weight = (c) => KIND[c.toLowerCase()].hp * (c === c.toUpperCase() ? 2.5 : 1);
     const totW = this.waves.flat().reduce((a, c) => a + weight(c), 0);
-    this.unit = (HORDE_BAL.hp * P * sc.hp * (1 + HORDE_BAL.stageHp * stage)) / totW;
+    this.unit = HORDE_BAL.mobHp * Math.pow(P, HORDE_BAL.hpExp) * sc.hp * (1 + HORDE_BAL.stageHp * stage);
     this.maxHp = Math.round(this.unit * totW); this.pending = this.maxHp;
     this.wave = -1; this.waveT = 0; this.mobs = []; this.weight = weight;
     this.st = {}; this.stagger = 0; this.staggerMax = BOSS_BAL.stagger * 0.6; this.groggyT = 0;
@@ -145,9 +146,9 @@ export class Horde {
     m.body.pose({ sy: 0.4, sx: 1.4, rot: 0.3 }, 90, 9);
     sfx('death', 0.5);
     // 잡몹이 쓰러지면 혼이 묘지기에게 → 마나 조금
-    B.after(0.5, () => { B.mana = Math.min(B.manaMax, B.mana + (m.role === 'b' || m.elite ? 0.6 : 0.25)); });
+    B.after(0.5, () => { B.mana = Math.min(B.manaMax, B.mana + (m.role === 'b' || m.elite ? 0.4 : 0.12)); });
     if (this.hp <= 0.5) return; // 마지막: Battle이 승리 처리
-    if (this.alive.length <= 1 && this.wave < this.waves.length - 1) B.after(0.6, () => { if (this.alive.length <= 1) this.spawnWave(); });
+    if (this.alive.length <= 2 && this.wave < this.waves.length - 1) B.after(0.6, () => { if (this.alive.length <= 2 && this.wave < this.waves.length - 1) this.spawnWave(); });
   }
   spawnWave() {
     if (this.wave >= this.waves.length - 1) return;
@@ -171,7 +172,7 @@ export class Horde {
     if (this.groggyT > 0) this.groggyT -= dt;
     this.t += dt; this.waveT += dt;
     // 오래 버티면 다음 무리가 먼저 밀려온다
-    if (this.waveT > 26 && this.wave < this.waves.length - 1) this.spawnWave();
+    if (this.waveT > 20 && this.wave < this.waves.length - 1) this.spawnWave();
     const sdt = dt * this.speed;
     for (const m of this.mobs) {
       const b = m.body;
