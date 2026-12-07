@@ -1,0 +1,4085 @@
+{
+ "count": 80,
+ "minions": [
+  {
+   "id": "frost_shard",
+   "name": "서리 조각병",
+   "boss": "얼음 골렘",
+   "boss_id": "ice_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 1,
+   "description": "어깨에 고드름이 솟은 작은 얼음 골렘",
+   "png": "png/01_ice_frost_shard.png",
+   "strip": "strips/01_ice_frost_shard.png"
+  },
+  {
+   "id": "snowball",
+   "name": "눈덩이 꼬마",
+   "boss": "얼음 골렘",
+   "boss_id": "ice_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 2,
+   "description": "나뭇가지 팔이 달린 굴러다니는 눈덩이",
+   "png": "png/02_ice_snowball.png",
+   "strip": "strips/02_ice_snowball.png"
+  },
+  {
+   "id": "frost_spirit",
+   "name": "서리 정령",
+   "boss": "얼음 골렘",
+   "boss_id": "ice_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 3,
+   "description": "차가운 숨결을 뿜는 작은 정령",
+   "png": "png/03_ice_frost_spirit.png",
+   "strip": "strips/03_ice_frost_spirit.png"
+  },
+  {
+   "id": "ice_bat",
+   "name": "얼음 박쥐",
+   "boss": "얼음 골렘",
+   "boss_id": "ice_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "fly",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      160,
+      160
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 4,
+   "description": "날개 끝이 얼어붙은 박쥐",
+   "png": "png/04_ice_ice_bat.png",
+   "strip": "strips/04_ice_ice_bat.png"
+  },
+  {
+   "id": "frost_wolf",
+   "name": "서리 늑대",
+   "boss": "얼음 골렘",
+   "boss_id": "ice_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 4,
+   "kind": "quad",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 5,
+   "description": "등에 얼음 갈기가 돋은 늑대",
+   "png": "png/05_ice_frost_wolf.png",
+   "strip": "strips/05_ice_frost_wolf.png"
+  },
+  {
+   "id": "icicle_spider",
+   "name": "고드름 거미",
+   "boss": "얼음 골렘",
+   "boss_id": "ice_golem",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 6,
+   "description": "등에 고드름을 지고 다니는 거미",
+   "png": "png/06_ice_icicle_spider.png",
+   "strip": "strips/06_ice_icicle_spider.png"
+  },
+  {
+   "id": "ice_spearman",
+   "name": "얼음 창병",
+   "boss": "얼음 골렘",
+   "boss_id": "ice_golem",
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8929
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 7,
+   "description": "얼음 갑옷과 얼음 창의 병사",
+   "png": "png/07_ice_ice_spearman.png",
+   "strip": "strips/07_ice_ice_spearman.png"
+  },
+  {
+   "id": "frost_mage",
+   "name": "서리 마법사",
+   "boss": "얼음 골렘",
+   "boss_id": "ice_golem",
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8929
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 8,
+   "description": "얼음 수정 지팡이로 냉기를 쏘는 마법사",
+   "png": "png/08_ice_frost_mage.png",
+   "strip": "strips/08_ice_frost_mage.png"
+  },
+  {
+   "id": "ice_crab",
+   "name": "얼음 집게 게",
+   "boss": "얼음 골렘",
+   "boss_id": "ice_golem",
+   "frameWidth": 16,
+   "frameHeight": 10,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.85
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 9,
+   "description": "집게가 얼음 결정인 게",
+   "png": "png/09_ice_ice_crab.png",
+   "strip": "strips/09_ice_ice_crab.png"
+  },
+  {
+   "id": "crystal_eye",
+   "name": "수정 감시자",
+   "boss": "얼음 골렘",
+   "boss_id": "ice_golem",
+   "frameWidth": 16,
+   "frameHeight": 13,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8846
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 10,
+   "description": "얼음 수정에 박힌 감시의 눈",
+   "png": "png/10_ice_crystal_eye.png",
+   "strip": "strips/10_ice_crystal_eye.png"
+  },
+  {
+   "id": "green_slime",
+   "name": "초록 슬라임",
+   "boss": "점액 공포체",
+   "boss_id": "slime_horror",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 11,
+   "description": "공포체에서 떨어져 나온 작은 점액",
+   "png": "png/11_slime_green_slime.png",
+   "strip": "strips/11_slime_green_slime.png"
+  },
+  {
+   "id": "toxic_ooze",
+   "name": "독 점액",
+   "boss": "점액 공포체",
+   "boss_id": "slime_horror",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 12,
+   "description": "초록 기포가 끓는 보라색 독 점액",
+   "png": "png/12_slime_toxic_ooze.png",
+   "strip": "strips/12_slime_toxic_ooze.png"
+  },
+  {
+   "id": "leech",
+   "name": "점액 거머리",
+   "boss": "점액 공포체",
+   "boss_id": "slime_horror",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 13,
+   "description": "바닥을 기며 달라붙는 거머리",
+   "png": "png/13_slime_leech.png",
+   "strip": "strips/13_slime_leech.png"
+  },
+  {
+   "id": "spore_bat",
+   "name": "포자 박쥐",
+   "boss": "점액 공포체",
+   "boss_id": "slime_horror",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "fly",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      160,
+      160
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 14,
+   "description": "독 포자를 뿌리며 나는 보라 박쥐",
+   "png": "png/14_slime_spore_bat.png",
+   "strip": "strips/14_slime_spore_bat.png"
+  },
+  {
+   "id": "slime_eye",
+   "name": "점액 눈알",
+   "boss": "점액 공포체",
+   "boss_id": "slime_horror",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 15,
+   "description": "점액이 흘러내리는 눈알",
+   "png": "png/15_slime_slime_eye.png",
+   "strip": "strips/15_slime_slime_eye.png"
+  },
+  {
+   "id": "rot_beetle",
+   "name": "부패 딱정벌레",
+   "boss": "점액 공포체",
+   "boss_id": "slime_horror",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 16,
+   "description": "점액을 등껍질에 두른 딱정벌레",
+   "png": "png/16_slime_rot_beetle.png",
+   "strip": "strips/16_slime_rot_beetle.png"
+  },
+  {
+   "id": "slime_spider",
+   "name": "점액 거미",
+   "boss": "점액 공포체",
+   "boss_id": "slime_horror",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 17,
+   "description": "점액 줄을 늘어뜨리는 거미",
+   "png": "png/17_slime_slime_spider.png",
+   "strip": "strips/17_slime_slime_spider.png"
+  },
+  {
+   "id": "miasma",
+   "name": "독기 정령",
+   "boss": "점액 공포체",
+   "boss_id": "slime_horror",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 18,
+   "description": "썩은 독기가 뭉친 보라 정령",
+   "png": "png/18_slime_miasma.png",
+   "strip": "strips/18_slime_miasma.png"
+  },
+  {
+   "id": "tentacle_sprout",
+   "name": "촉수 새싹",
+   "boss": "점액 공포체",
+   "boss_id": "slime_horror",
+   "frameWidth": 16,
+   "frameHeight": 13,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8846
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 19,
+   "description": "점액 웅덩이에서 솟은 촉수",
+   "png": "png/19_slime_tentacle_sprout.png",
+   "strip": "strips/19_slime_tentacle_sprout.png"
+  },
+  {
+   "id": "slime_man",
+   "name": "점액 인형",
+   "boss": "점액 공포체",
+   "boss_id": "slime_horror",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 20,
+   "description": "사람 모양으로 굳은 점액 병사",
+   "png": "png/20_slime_slime_man.png",
+   "strip": "strips/20_slime_slime_man.png"
+  },
+  {
+   "id": "pebble_golem",
+   "name": "자갈 골렘",
+   "boss": "용암 바위 골렘",
+   "boss_id": "rock_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 21,
+   "description": "가슴 틈에서 용암이 비치는 자갈 골렘",
+   "png": "png/21_rock_pebble_golem.png",
+   "strip": "strips/21_rock_pebble_golem.png"
+  },
+  {
+   "id": "lava_slug",
+   "name": "용암 슬러그",
+   "boss": "용암 바위 골렘",
+   "boss_id": "rock_golem",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 22,
+   "description": "지나간 자리를 녹이는 용암 민달팽이",
+   "png": "png/22_rock_lava_slug.png",
+   "strip": "strips/22_rock_lava_slug.png"
+  },
+  {
+   "id": "ember",
+   "name": "불씨 정령",
+   "boss": "용암 바위 골렘",
+   "boss_id": "rock_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 23,
+   "description": "골렘 틈에서 튀어나온 불씨",
+   "png": "png/23_rock_ember.png",
+   "strip": "strips/23_rock_ember.png"
+  },
+  {
+   "id": "rock_beetle",
+   "name": "바위 딱정벌레",
+   "boss": "용암 바위 골렘",
+   "boss_id": "rock_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 24,
+   "description": "바위 껍질의 단단한 딱정벌레",
+   "png": "png/24_rock_rock_beetle.png",
+   "strip": "strips/24_rock_rock_beetle.png"
+  },
+  {
+   "id": "magma_bat",
+   "name": "마그마 박쥐",
+   "boss": "용암 바위 골렘",
+   "boss_id": "rock_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "fly",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      160,
+      160
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 25,
+   "description": "날개막에 용암이 흐르는 박쥐",
+   "png": "png/25_rock_magma_bat.png",
+   "strip": "strips/25_rock_magma_bat.png"
+  },
+  {
+   "id": "lava_blob",
+   "name": "용암 덩어리",
+   "boss": "용암 바위 골렘",
+   "boss_id": "rock_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 26,
+   "description": "부글부글 끓는 용암 덩어리",
+   "png": "png/26_rock_lava_blob.png",
+   "strip": "strips/26_rock_lava_blob.png"
+  },
+  {
+   "id": "obsidian_spider",
+   "name": "흑요석 거미",
+   "boss": "용암 바위 골렘",
+   "boss_id": "rock_golem",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 27,
+   "description": "검은 유리 몸에 용암 눈의 거미",
+   "png": "png/27_rock_obsidian_spider.png",
+   "strip": "strips/27_rock_obsidian_spider.png"
+  },
+  {
+   "id": "rock_miner",
+   "name": "바위 도깨비",
+   "boss": "용암 바위 골렘",
+   "boss_id": "rock_golem",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 28,
+   "description": "곡괭이로 바위를 캐는 도깨비",
+   "png": "png/28_rock_rock_miner.png",
+   "strip": "strips/28_rock_rock_miner.png"
+  },
+  {
+   "id": "lava_lizard",
+   "name": "용암 도마뱀",
+   "boss": "용암 바위 골렘",
+   "boss_id": "rock_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 4,
+   "kind": "quad",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 29,
+   "description": "등에 용암 반점이 있는 도마뱀",
+   "png": "png/29_rock_lava_lizard.png",
+   "strip": "strips/29_rock_lava_lizard.png"
+  },
+  {
+   "id": "rock_totem",
+   "name": "바위 토템",
+   "boss": "용암 바위 골렘",
+   "boss_id": "rock_golem",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 30,
+   "description": "용암 눈으로 노려보는 바위 토템",
+   "png": "png/30_rock_rock_totem.png",
+   "strip": "strips/30_rock_rock_totem.png"
+  },
+  {
+   "id": "shadow_squire",
+   "name": "그림자 종자",
+   "boss": "암흑 기사",
+   "boss_id": "dark_knight",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 31,
+   "description": "암흑 기사를 따르는 어린 종자",
+   "png": "png/31_dark_shadow_squire.png",
+   "strip": "strips/31_dark_shadow_squire.png"
+  },
+  {
+   "id": "dark_lancer",
+   "name": "암흑 창병",
+   "boss": "암흑 기사",
+   "boss_id": "dark_knight",
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8929
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 32,
+   "description": "검은 창을 든 그림자 병사",
+   "png": "png/32_dark_dark_lancer.png",
+   "strip": "strips/32_dark_dark_lancer.png"
+  },
+  {
+   "id": "wraith",
+   "name": "망령",
+   "boss": "암흑 기사",
+   "boss_id": "dark_knight",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 33,
+   "description": "붉은 눈으로 떠도는 그림자 망령",
+   "png": "png/33_dark_wraith.png",
+   "strip": "strips/33_dark_wraith.png"
+  },
+  {
+   "id": "shadow_hound",
+   "name": "그림자 사냥개",
+   "boss": "암흑 기사",
+   "boss_id": "dark_knight",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 4,
+   "kind": "quad",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 34,
+   "description": "어둠 속에서 붉은 눈만 보이는 사냥개",
+   "png": "png/34_dark_shadow_hound.png",
+   "strip": "strips/34_dark_shadow_hound.png"
+  },
+  {
+   "id": "dark_bat",
+   "name": "어둠 박쥐",
+   "boss": "암흑 기사",
+   "boss_id": "dark_knight",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "fly",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      160,
+      160
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 35,
+   "description": "기사의 성에 사는 붉은 눈 박쥐",
+   "png": "png/35_dark_dark_bat.png",
+   "strip": "strips/35_dark_dark_bat.png"
+  },
+  {
+   "id": "dark_archer",
+   "name": "암흑 궁수",
+   "boss": "암흑 기사",
+   "boss_id": "dark_knight",
+   "frameWidth": 16,
+   "frameHeight": 13,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8846
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 36,
+   "description": "검은 활로 저주 화살을 쏘는 궁수",
+   "png": "png/36_dark_dark_archer.png",
+   "strip": "strips/36_dark_dark_archer.png"
+  },
+  {
+   "id": "dark_priest",
+   "name": "어둠 사제",
+   "boss": "암흑 기사",
+   "boss_id": "dark_knight",
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8929
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 37,
+   "description": "붉은 구슬 지팡이로 그림자를 부르는 사제",
+   "png": "png/37_dark_dark_priest.png",
+   "strip": "strips/37_dark_dark_priest.png"
+  },
+  {
+   "id": "hollow_armor",
+   "name": "빈 갑옷",
+   "boss": "암흑 기사",
+   "boss_id": "dark_knight",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 38,
+   "description": "속이 빈 채 방패를 든 갑옷",
+   "png": "png/38_dark_hollow_armor.png",
+   "strip": "strips/38_dark_hollow_armor.png"
+  },
+  {
+   "id": "shadow_spider",
+   "name": "그림자 거미",
+   "boss": "암흑 기사",
+   "boss_id": "dark_knight",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 39,
+   "description": "기사의 그림자에서 기어 나온 거미",
+   "png": "png/39_dark_shadow_spider.png",
+   "strip": "strips/39_dark_shadow_spider.png"
+  },
+  {
+   "id": "cursed_sword",
+   "name": "저주받은 검",
+   "boss": "암흑 기사",
+   "boss_id": "dark_knight",
+   "frameWidth": 16,
+   "frameHeight": 15,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.9
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 40,
+   "description": "스스로 떠다니며 베는 저주받은 검",
+   "png": "png/40_dark_cursed_sword.png",
+   "strip": "strips/40_dark_cursed_sword.png"
+  },
+  {
+   "id": "fire_imp",
+   "name": "꼬마 임프",
+   "boss": "화염 마신",
+   "boss_id": "fire_demon",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 41,
+   "description": "마신의 불씨에서 태어난 장난꾸러기",
+   "png": "png/41_fire_fire_imp.png",
+   "strip": "strips/41_fire_fire_imp.png"
+  },
+  {
+   "id": "hellhound",
+   "name": "화염 사냥개",
+   "boss": "화염 마신",
+   "boss_id": "fire_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 4,
+   "kind": "quad",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 42,
+   "description": "불꽃 갈기의 사냥개",
+   "png": "png/42_fire_hellhound.png",
+   "strip": "strips/42_fire_hellhound.png"
+  },
+  {
+   "id": "flame_spirit",
+   "name": "불꽃 정령",
+   "boss": "화염 마신",
+   "boss_id": "fire_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 43,
+   "description": "마신 주위를 맴도는 불꽃",
+   "png": "png/43_fire_flame_spirit.png",
+   "strip": "strips/43_fire_flame_spirit.png"
+  },
+  {
+   "id": "fire_bat",
+   "name": "화염 박쥐",
+   "boss": "화염 마신",
+   "boss_id": "fire_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "fly",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      160,
+      160
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 44,
+   "description": "날개에 불이 붙은 박쥐",
+   "png": "png/44_fire_fire_bat.png",
+   "strip": "strips/44_fire_fire_bat.png"
+  },
+  {
+   "id": "salamander",
+   "name": "불도롱뇽",
+   "boss": "화염 마신",
+   "boss_id": "fire_demon",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 45,
+   "description": "불 속을 헤엄치는 도롱뇽",
+   "png": "png/45_fire_salamander.png",
+   "strip": "strips/45_fire_salamander.png"
+  },
+  {
+   "id": "flame_cultist",
+   "name": "화염 숭배자",
+   "boss": "화염 마신",
+   "boss_id": "fire_demon",
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8929
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 46,
+   "description": "횃불을 든 마신의 숭배자",
+   "png": "png/46_fire_flame_cultist.png",
+   "strip": "strips/46_fire_flame_cultist.png"
+  },
+  {
+   "id": "fireball",
+   "name": "불덩이",
+   "boss": "화염 마신",
+   "boss_id": "fire_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 47,
+   "description": "이글거리는 불덩이",
+   "png": "png/47_fire_fireball.png",
+   "strip": "strips/47_fire_fireball.png"
+  },
+  {
+   "id": "hell_scorpion",
+   "name": "지옥 전갈",
+   "boss": "화염 마신",
+   "boss_id": "fire_demon",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 48,
+   "description": "불침을 세운 전갈",
+   "png": "png/48_fire_hell_scorpion.png",
+   "strip": "strips/48_fire_hell_scorpion.png"
+  },
+  {
+   "id": "imp_lancer",
+   "name": "임프 창병",
+   "boss": "화염 마신",
+   "boss_id": "fire_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 49,
+   "description": "삼지창을 든 임프",
+   "png": "png/49_fire_imp_lancer.png",
+   "strip": "strips/49_fire_imp_lancer.png"
+  },
+  {
+   "id": "flaming_skull",
+   "name": "불타는 해골",
+   "boss": "화염 마신",
+   "boss_id": "fire_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 50,
+   "description": "불꽃을 휘날리며 날아드는 해골",
+   "png": "png/50_fire_flaming_skull.png",
+   "strip": "strips/50_fire_flaming_skull.png"
+  },
+  {
+   "id": "floating_eye",
+   "name": "떠다니는 눈알",
+   "boss": "심연의 눈알 괴수",
+   "boss_id": "abyss_spawn",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 51,
+   "description": "괴수에게서 떨어져 나온 눈알",
+   "png": "png/51_abyss_floating_eye.png",
+   "strip": "strips/51_abyss_floating_eye.png"
+  },
+  {
+   "id": "tentacle_worm",
+   "name": "촉수 기생충",
+   "boss": "심연의 눈알 괴수",
+   "boss_id": "abyss_spawn",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 52,
+   "description": "촉수 사이를 파고드는 기생충",
+   "png": "png/52_abyss_tentacle_worm.png",
+   "strip": "strips/52_abyss_tentacle_worm.png"
+  },
+  {
+   "id": "abyss_squid",
+   "name": "심연 오징어",
+   "boss": "심연의 눈알 괴수",
+   "boss_id": "abyss_spawn",
+   "frameWidth": 16,
+   "frameHeight": 13,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8846
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 53,
+   "description": "먹물을 뿌리는 작은 오징어",
+   "png": "png/53_abyss_abyss_squid.png",
+   "strip": "strips/53_abyss_abyss_squid.png"
+  },
+  {
+   "id": "eye_bat",
+   "name": "눈알 박쥐",
+   "boss": "심연의 눈알 괴수",
+   "boss_id": "abyss_spawn",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "fly",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      160,
+      160
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 54,
+   "description": "몸통이 커다란 눈알인 박쥐",
+   "png": "png/54_abyss_eye_bat.png",
+   "strip": "strips/54_abyss_eye_bat.png"
+  },
+  {
+   "id": "abyss_cultist",
+   "name": "심연 신도",
+   "boss": "심연의 눈알 괴수",
+   "boss_id": "abyss_spawn",
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8929
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 55,
+   "description": "눈알 지팡이로 괴수를 섬기는 신도",
+   "png": "png/55_abyss_abyss_cultist.png",
+   "strip": "strips/55_abyss_abyss_cultist.png"
+  },
+  {
+   "id": "tentacle_crab",
+   "name": "촉수 게",
+   "boss": "심연의 눈알 괴수",
+   "boss_id": "abyss_spawn",
+   "frameWidth": 16,
+   "frameHeight": 10,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.85
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 56,
+   "description": "집게 대신 촉수가 달린 게",
+   "png": "png/56_abyss_tentacle_crab.png",
+   "strip": "strips/56_abyss_tentacle_crab.png"
+  },
+  {
+   "id": "manyeye_slime",
+   "name": "다안 슬라임",
+   "boss": "심연의 눈알 괴수",
+   "boss_id": "abyss_spawn",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 57,
+   "description": "눈이 여럿 달린 보라 점액",
+   "png": "png/57_abyss_manyeye_slime.png",
+   "strip": "strips/57_abyss_manyeye_slime.png"
+  },
+  {
+   "id": "abyss_jelly",
+   "name": "심연 해파리",
+   "boss": "심연의 눈알 괴수",
+   "boss_id": "abyss_spawn",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 58,
+   "description": "빛나는 촉수를 늘어뜨린 해파리",
+   "png": "png/58_abyss_abyss_jelly.png",
+   "strip": "strips/58_abyss_abyss_jelly.png"
+  },
+  {
+   "id": "abyss_angler",
+   "name": "심연 아귀",
+   "boss": "심연의 눈알 괴수",
+   "boss_id": "abyss_spawn",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 59,
+   "description": "빛나는 미끼로 먹이를 꾀는 아귀",
+   "png": "png/59_abyss_abyss_angler.png",
+   "strip": "strips/59_abyss_abyss_angler.png"
+  },
+  {
+   "id": "tentacle_spider",
+   "name": "촉수 거미",
+   "boss": "심연의 눈알 괴수",
+   "boss_id": "abyss_spawn",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 60,
+   "description": "다리가 촉수인 거미",
+   "png": "png/60_abyss_tentacle_spider.png",
+   "strip": "strips/60_abyss_tentacle_spider.png"
+  },
+  {
+   "id": "scout_drone",
+   "name": "정찰 드론",
+   "boss": "청색 강철 거신",
+   "boss_id": "aqua_mech",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 3,
+   "kind": "fly",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      160,
+      160
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 61,
+   "description": "거신의 눈이 되는 정찰 드론",
+   "png": "png/61_mech_scout_drone.png",
+   "strip": "strips/61_mech_scout_drone.png"
+  },
+  {
+   "id": "spider_bot",
+   "name": "거미 로봇",
+   "boss": "청색 강철 거신",
+   "boss_id": "aqua_mech",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 62,
+   "description": "여섯 다리로 기는 정찰 로봇",
+   "png": "png/62_mech_spider_bot.png",
+   "strip": "strips/62_mech_spider_bot.png"
+  },
+  {
+   "id": "claw_bot",
+   "name": "집게 로봇",
+   "boss": "청색 강철 거신",
+   "boss_id": "aqua_mech",
+   "frameWidth": 16,
+   "frameHeight": 10,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.85
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 63,
+   "description": "큰 집게로 붙잡는 로봇",
+   "png": "png/63_mech_claw_bot.png",
+   "strip": "strips/63_mech_claw_bot.png"
+  },
+  {
+   "id": "turret",
+   "name": "포탑",
+   "boss": "청색 강철 거신",
+   "boss_id": "aqua_mech",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 64,
+   "description": "자동으로 조준하는 포탑",
+   "png": "png/64_mech_turret.png",
+   "strip": "strips/64_mech_turret.png"
+  },
+  {
+   "id": "mini_mech",
+   "name": "소형 기계병",
+   "boss": "청색 강철 거신",
+   "boss_id": "aqua_mech",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 65,
+   "description": "거신을 축소한 보병 로봇",
+   "png": "png/65_mech_mini_mech.png",
+   "strip": "strips/65_mech_mini_mech.png"
+  },
+  {
+   "id": "wheel_bot",
+   "name": "바퀴 로봇",
+   "boss": "청색 강철 거신",
+   "boss_id": "aqua_mech",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 66,
+   "description": "외바퀴로 굴러다니는 로봇",
+   "png": "png/66_mech_wheel_bot.png",
+   "strip": "strips/66_mech_wheel_bot.png"
+  },
+  {
+   "id": "bomb_bot",
+   "name": "자폭 로봇",
+   "boss": "청색 강철 거신",
+   "boss_id": "aqua_mech",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 67,
+   "description": "다가와서 터지는 폭탄 로봇",
+   "png": "png/67_mech_bomb_bot.png",
+   "strip": "strips/67_mech_bomb_bot.png"
+  },
+  {
+   "id": "mech_hound",
+   "name": "기계 사냥개",
+   "boss": "청색 강철 거신",
+   "boss_id": "aqua_mech",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 4,
+   "kind": "quad",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 68,
+   "description": "강철 턱의 사냥개 로봇",
+   "png": "png/68_mech_mech_hound.png",
+   "strip": "strips/68_mech_mech_hound.png"
+  },
+  {
+   "id": "shield_bot",
+   "name": "방패 로봇",
+   "boss": "청색 강철 거신",
+   "boss_id": "aqua_mech",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 69,
+   "description": "에너지 방패를 든 로봇",
+   "png": "png/69_mech_shield_bot.png",
+   "strip": "strips/69_mech_shield_bot.png"
+  },
+  {
+   "id": "repair_drone",
+   "name": "수리 드론",
+   "boss": "청색 강철 거신",
+   "boss_id": "aqua_mech",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 3,
+   "kind": "fly",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      160,
+      160
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 70,
+   "description": "렌치로 동료를 고치는 드론",
+   "png": "png/70_mech_repair_drone.png",
+   "strip": "strips/70_mech_repair_drone.png"
+  },
+  {
+   "id": "gold_imp",
+   "name": "황금 임프",
+   "boss": "황금 마왕",
+   "boss_id": "gold_demon",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 71,
+   "description": "금화를 탐내는 작은 악마",
+   "png": "png/71_gold_gold_imp.png",
+   "strip": "strips/71_gold_gold_imp.png"
+  },
+  {
+   "id": "gargoyle",
+   "name": "가고일",
+   "boss": "황금 마왕",
+   "boss_id": "gold_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "fly",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      160,
+      160
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 72,
+   "description": "마왕의 성을 지키는 돌 괴물",
+   "png": "png/72_gold_gargoyle.png",
+   "strip": "strips/72_gold_gargoyle.png"
+  },
+  {
+   "id": "gold_cultist",
+   "name": "황금 숭배자",
+   "boss": "황금 마왕",
+   "boss_id": "gold_demon",
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8929
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 73,
+   "description": "황금 지팡이를 든 숭배자",
+   "png": "png/73_gold_gold_cultist.png",
+   "strip": "strips/73_gold_gold_cultist.png"
+  },
+  {
+   "id": "gold_lancer",
+   "name": "황금 창기사",
+   "boss": "황금 마왕",
+   "boss_id": "gold_demon",
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "frames": 5,
+   "kind": "walk",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8929
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      420,
+      420
+     ]
+    },
+    "walk": {
+     "frames": [
+      2,
+      0,
+      3,
+      0
+     ],
+     "durations": [
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    "hit": {
+     "frames": [
+      4,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 74,
+   "description": "뿔 투구에 황금 창을 든 기사",
+   "png": "png/74_gold_gold_lancer.png",
+   "strip": "strips/74_gold_gold_lancer.png"
+  },
+  {
+   "id": "gold_bat",
+   "name": "황금 박쥐",
+   "boss": "황금 마왕",
+   "boss_id": "gold_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "fly",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      160,
+      160
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 75,
+   "description": "보물 창고에 사는 박쥐",
+   "png": "png/75_gold_gold_bat.png",
+   "strip": "strips/75_gold_gold_bat.png"
+  },
+  {
+   "id": "gold_serpent",
+   "name": "황금 뱀",
+   "boss": "황금 마왕",
+   "boss_id": "gold_demon",
+   "frameWidth": 16,
+   "frameHeight": 11,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8636
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 76,
+   "description": "황금 비늘의 뱀",
+   "png": "png/76_gold_gold_serpent.png",
+   "strip": "strips/76_gold_gold_serpent.png"
+  },
+  {
+   "id": "scarab",
+   "name": "황금 스카라브",
+   "boss": "황금 마왕",
+   "boss_id": "gold_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 4,
+   "kind": "crawl",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      200,
+      200
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 77,
+   "description": "등껍질이 금으로 된 쇠똥구리",
+   "png": "png/77_gold_scarab.png",
+   "strip": "strips/77_gold_scarab.png"
+  },
+  {
+   "id": "gold_hellhound",
+   "name": "지옥견",
+   "boss": "황금 마왕",
+   "boss_id": "gold_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 4,
+   "kind": "quad",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      2
+     ],
+     "durations": [
+      400,
+      400
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      110,
+      110
+     ]
+    },
+    "hit": {
+     "frames": [
+      3,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 78,
+   "description": "황금 목걸이를 찬 지옥견",
+   "png": "png/78_gold_gold_hellhound.png",
+   "strip": "strips/78_gold_gold_hellhound.png"
+  },
+  {
+   "id": "gold_eye",
+   "name": "황금 눈",
+   "boss": "황금 마왕",
+   "boss_id": "gold_demon",
+   "frameWidth": 16,
+   "frameHeight": 12,
+   "frames": 3,
+   "kind": "float",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.875
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      300,
+      300
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      180,
+      180
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 79,
+   "description": "보물을 감시하는 황금 눈",
+   "png": "png/79_gold_gold_eye.png",
+   "strip": "strips/79_gold_gold_eye.png"
+  },
+  {
+   "id": "mimic",
+   "name": "보물상자 미믹",
+   "boss": "황금 마왕",
+   "boss_id": "gold_demon",
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "frames": 3,
+   "kind": "hop",
+   "anchor": {
+    "x": 0.5,
+    "y": 0.8929
+   },
+   "animations": {
+    "idle": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      380,
+      380
+     ]
+    },
+    "walk": {
+     "frames": [
+      0,
+      1
+     ],
+     "durations": [
+      140,
+      140
+     ]
+    },
+    "hit": {
+     "frames": [
+      2,
+      0
+     ],
+     "durations": [
+      70,
+      130
+     ]
+    }
+   },
+   "no": 80,
+   "description": "보물상자인 척하는 괴물",
+   "png": "png/80_gold_mimic.png",
+   "strip": "strips/80_gold_mimic.png"
+  }
+ ]
+}

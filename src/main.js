@@ -1,7 +1,10 @@
 // 망자의 군주: 타이틀 → 로비 → 출격/덱/도감/뽑기/묘지기 → 전투 → 결과(보상·진화). 화면 하나, 캔버스 하나.
 // 캔버스에는 지금 장면(scene: 로비 / 전투 / 연출)이 그려지고, 메뉴와 HUD는 그 위의 HTML이다.
 // 화면이 바뀔 때는 픽셀 아이리스(ui/fade.js)가 닫혔다 열리고, 테두리·아이콘은 ui/pixels.js가 코드로 그린다.
-import { loadZombies, loadBoss, loadNecro } from './core/sprites.js';
+import { loadZombies, loadBoss, loadNecro, loadMinions } from './core/sprites.js';
+import { WAVES, regionMinions, pickMinion } from './game/horde.js';
+import { STAGES, stageReward, stagePower } from './data/stages.js';
+import { MINION_BY_ID } from './data/minions.js';
 import { Battle, paintBackground, FIELD, MAX_UNITS } from './game/battle.js';
 import { Body } from './game/body.js';
 import { unitStats } from './game/unit.js';
@@ -14,7 +17,7 @@ import * as D from './core/draw.js';
 import { clamp } from './core/math.js';
 import {
   save, persist, PLAYABLE, LV_CAP, canLevel, doLevel, canAwaken, doAwaken, deckSlots, deckCards,
-  stageKey, unlocked, firstClearGems, applyResult, pull, PULL_COST, PULL10_COST, PITY, POOL_INFO, gradeRank, AWAKEN_COST,
+  stageKey, unlocked, unlockedStage, clearedStage, stageRec, regionTier, NECRO_UP, upCost, canUp, doUp, firstClearGems, applyResult, pull, PULL_COST, PULL10_COST, PITY, POOL_INFO, gradeRank, AWAKEN_COST,
 } from './meta/save.js';
 import { GraveScene, Grave10Scene, EvolveScene, paintNight, drawGrave, drawCandle, CANDLE } from './meta/cutscene.js';
 import { installPixels } from './ui/pixels.js';
@@ -25,7 +28,7 @@ const $ = (id) => document.getElementById(id);
 const app = $('app'), cv = $('view'), ctx = cv.getContext('2d');
 const view = { S: 4, cx: 0, cy: 0, ox: 0, oy: 0 };
 const fade = new Fade($('fade'));
-let Z, NECRO, bossSprites = {}, bgs = {};
+let Z, NECRO, MIN, bossSprites = {}, bgs = {};
 let scene = null, mode = 'boot', battle = null, auto = false, lobbyScene = null;
 
 // ── 화면 모드: data-show 속성으로 보일 것만 보인다 ──
@@ -96,7 +99,18 @@ function paintNecroPic(canvas, t) {
 }
 
 // ── 자원·명판·비석 부제 ──
-function nextStage() { for (const rg of PLAYABLE) for (let d = 0; d < DIFFS.length; d++) if (unlocked(rg.id, d) && !(save.stages[stageKey(rg.id, d)]?.clears)) return [rg, d]; return [PLAYABLE.find((r) => r.id === save.lastRegion) || PLAYABLE[0], save.lastDiff]; }
+// 아직 안 깬 가장 앞 칸(지역·난이도·구역)
+function nextStage() {
+  for (const rg of PLAYABLE) for (let d = 0; d < DIFFS.length; d++) for (let s = 0; s <= STAGES; s++) if (unlockedStage(rg.id, d, s) && !stageRec(rg.id, d, s)?.clears) return [rg, d, s];
+  return [PLAYABLE.find((r) => r.id === save.lastRegion) || PLAYABLE[0], save.lastDiff, save.lastStage ?? 0];
+}
+const stageLabel = (s) => (s >= STAGES ? '보스' : `${s + 1}구역`);
+// 잡몹 초상(첫 프레임, 원본 방향)
+function minionPic(id, scale = 3) {
+  const sp = MIN.byId[id], c = document.createElement('canvas'); c.width = sp.frameWidth; c.height = sp.frameHeight; c.className = 'pix';
+  c.getContext('2d').drawImage(sp.frames[0].img, 0, 0); c.style.width = sp.frameWidth * scale + 'px'; c.style.height = sp.frameHeight * scale + 'px'; c.title = sp.name; return c;
+}
+function stageMinions(rg, s) { const pool = regionMinions(rg), ids = []; WAVES[s].forEach((w, wi) => [...w].forEach((c, i) => { const id = pickMinion(pool, c, s, wi, i); if (!ids.includes(id)) ids.push(id); })); return ids; }
 function refreshTop() {
   countTo($('gems'), save.gems); countTo($('dust'), save.dust);
   const n = save.necro, st = NECRO_STAGES[necroStage(n.lv)];
@@ -106,8 +120,8 @@ function refreshTop() {
   const total = PLAYABLE.length * DIFFS.length;
   $('sunInfo').innerHTML = Array.from({ length: total }, (_, i) => ico(i < save.sun ? 'sun' : 'sunOff')).join('') + `<small>해 조각 ${save.sun} / ${total}</small>`;
   // 비석 부제와 알림 배지
-  const [rg, d] = nextStage();
-  $('subSortie').textContent = `${rg.name} ${DIFFS[d]}`;
+  const [rg, d, ns] = nextStage();
+  $('subSortie').textContent = `${rg.name} ${DIFFS[d]} ${stageLabel(ns)}`;
   $('subGacha').textContent = save.gems >= PULL10_COST ? '10회 가능' : save.gems >= PULL_COST ? `${Math.floor(save.gems / PULL_COST)}회 가능` : `전설까지 ${PITY - save.pity}`;
   $('subDeck').textContent = `${Math.min(save.deck.length, deckSlots())} / ${deckSlots()}칸`;
   $('subCodex').textContent = `${Object.keys(save.owned).length} / 200`;
@@ -190,7 +204,9 @@ function closePanel(instant) {
 function head(title, sub = '') { $('panelTitle').textContent = title; $('panelSub').innerHTML = sub; const b = $('panelBody'); b.innerHTML = ''; return b; }
 
 // ── 출격 ──
-let pick = { region: save.lastRegion, diff: save.lastDiff };
+let pick = { region: save.lastRegion, diff: save.lastDiff, stage: save.lastStage ?? 0 };
+// 그 지역·난이도에서 아직 안 깬 첫 구역(다 깼으면 보스)
+function firstOpen(rid, d) { for (let s = 0; s <= STAGES; s++) if (unlockedStage(rid, d, s) && !stageRec(rid, d, s)?.clears) return s; return STAGES; }
 function drawSortie(fresh) {
   const body = head('출격', '지역과 난이도를 골라요');
   const wrap = el('div', 'sortie');
@@ -202,18 +218,21 @@ function drawSortie(fresh) {
     const stars = rg.locked ? 0 : DIFFS.reduce((a, _, d) => a + (save.stages[stageKey(rg.id, d)]?.stars || 0), 0);
     b.innerHTML = `<b>${rg.name}</b><small>${rg.bossName}</small><span class="st">${rg.locked ? '봉인' : open ? `★ ${stars}/15` : '잠김'}</span>`;
     b.title = rg.locked ? '다음 업데이트에서 열려요' : open ? '' : '앞 지역 Ⅰ을 깨면 열려요';
-    b.onclick = () => { pick.region = rg.id; if (!unlocked(rg.id, pick.diff)) pick.diff = 0; sfx('ui'); drawSortie(false); };
+    b.onclick = () => { pick.region = rg.id; if (!unlocked(rg.id, pick.diff)) pick.diff = 0; pick.stage = firstOpen(rg.id, pick.diff); sfx('ui'); drawSortie(false); };
     list.append(b);
   }
   if (fresh) stagger(list);
   const rg = REGIONS.find((r) => r.id === pick.region) || PLAYABLE[0];
+  if (!unlockedStage(rg.id, pick.diff, pick.stage)) pick.stage = firstOpen(rg.id, pick.diff);
+  const isBoss = pick.stage >= STAGES, rw = stageReward(regionTier(rg.id), pick.stage, pick.diff);
   const info = el('div', 'region-info');
-  const sc = diffScale(pick.diff), rec = save.stages[stageKey(rg.id, pick.diff)];
+  const sc = diffScale(pick.diff), rec = stageRec(rg.id, pick.diff, pick.stage);
   // 지역 그림: 그 지역 전장 배경 위에 보스가 숨쉰다
   const ban = el('div', 'r-banner');
   const bg = document.createElement('canvas'); bg.width = 320; bg.height = 120; bg.getContext('2d').drawImage(bgs[rg.id], 0, -50); ban.append(bg);
-  const bsp = bossSprites[rg.id], bc = document.createElement('canvas'); bc.width = bsp.img.width; bc.height = bsp.img.height; bc.getContext('2d').drawImage(bsp.img, 0, 0); bc.className = 'boss pix'; ban.append(bc);
-  ban.append(el('h3', '', `${rg.bossName}<small>${rg.name}</small>`));
+  if (isBoss) { const bsp = bossSprites[rg.id], bc = document.createElement('canvas'); bc.width = bsp.img.width; bc.height = bsp.img.height; bc.getContext('2d').drawImage(bsp.img, 0, 0); bc.className = 'boss pix'; ban.append(bc); }
+  else { const row = el('div', 'mobs'); stageMinions(rg, pick.stage).forEach((id, i) => { const c = minionPic(id, 4); c.style.setProperty('--i', i); row.append(c); }); ban.append(row); }
+  ban.append(el('h3', '', isBoss ? `${rg.bossName}<small>${rg.name} · 보스</small>` : `${rg.name} ${pick.stage + 1}구역<small>${rg.bossName}의 졸개들</small>`));
   info.append(ban);
   info.append(el('p', 'lore', rg.lore));
   info.append(el('p', 'weak', `약점 <b>${rg.weak.map((e) => `<i style="color:${ELEMENTS[e].color}">${ELEMENTS[e].name}</i>`).join(' ')}</b> · 내성 <b>${rg.resist.map((e) => `<i style="color:${ELEMENTS[e].color}">${ELEMENTS[e].name}</i>`).join(' ')}</b>`));
@@ -222,16 +241,27 @@ function drawSortie(fresh) {
     const s = save.stages[stageKey(rg.id, d)]?.stars || 0, ok = unlocked(rg.id, d);
     const b = el('button', 'btn diff' + (d === pick.diff ? ' on' : ''), `<b>${nm}</b><span>${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>`);
     b.disabled = !ok; b.title = ok ? '' : '앞 난이도를 깨면 열려요';
-    b.onclick = () => { pick.diff = d; sfx('ui'); drawSortie(false); };
+    b.onclick = () => { pick.diff = d; pick.stage = firstOpen(rg.id, d); sfx('ui'); drawSortie(false); };
     diffs.append(b);
   });
   info.append(diffs);
-  info.append(el('dl', 'stage-dl', `<dt>보스 체력</dt><dd>${fmt(rg.hp * sc.hp)}</dd><dt>보스 공격</dt><dd>×${sc.atk.toFixed(2)}</dd>
-    <dt>첫 클리어</dt><dd>${rec?.clears ? '받음' : '<s>영혼석 ' + firstClearGems(pick.diff) + ' · 해 조각</s>'}</dd>
-    <dt>반복 보상</dt><dd>뼛가루 약 ${fmt(sc.dust)} · 경험치 ${sc.xp}</dd><dt>최고 기록</dt><dd>${rec?.best ? rec.best + '초' : '-'}</dd>
+  // 구역 길: 1 → 2 → 3 → 4 → 5 → 보스
+  const path = el('div', 'stage-path');
+  for (let s2 = 0; s2 <= STAGES; s2++) {
+    const ok = unlockedStage(rg.id, pick.diff, s2), r2 = stageRec(rg.id, pick.diff, s2), st2 = r2?.stars || 0;
+    const b = el('button', 'node' + (s2 >= STAGES ? ' boss' : '') + (s2 === pick.stage ? ' on' : '') + (st2 ? ' done' : ''), `<b>${s2 >= STAGES ? '보스' : s2 + 1}</b><span>${ok ? '★'.repeat(st2) + '☆'.repeat(3 - st2) : '잠김'}</span>`);
+    b.disabled = !ok; b.title = ok ? '' : '앞 구역을 깨면 열려요';
+    b.onclick = () => { pick.stage = s2; sfx('ui'); drawSortie(false); };
+    path.append(b);
+  }
+  info.append(path);
+  const P = stagePower(regionTier(rg.id), pick.stage) * (isBoss ? sc.hp : (1 + 0.75 * pick.diff));
+  info.append(el('dl', 'stage-dl', `${isBoss ? `<dt>보스 체력</dt><dd>${fmt(Math.round(rg.hp * sc.hp))}</dd><dt>보스 공격</dt><dd>×${sc.atk.toFixed(2)}</dd>` : `<dt>권장 전력</dt><dd>${P.toFixed(1)} <small class="dim">(시작 덱 = 1)</small></dd><dt>무리</dt><dd>${WAVES[pick.stage].length}번 몰려와요</dd>`}
+    <dt>첫 클리어</dt><dd>${rec?.clears ? '받음' : `<s>영혼석 ${rw.first}${isBoss ? ' · 해 조각' : ''}</s>`}</dd>
+    <dt>반복 보상</dt><dd>뼛가루 약 ${fmt(rw.dust)} · 영혼석 ${rw.gems} · 경험치 ${rw.xp}</dd><dt>최고 기록</dt><dd>${rec?.best ? rec.best + '초' : '-'}</dd>
     <dt>별 조건</dt><dd>클리어, 90초 안에, 묘지기 체력 50% 이상</dd>`));
   const dk = el('div', 'deck-mini'); for (const c of deckCards()) { const p = el('span', 'mini'); p.style.setProperty('--g', GRADES[ROSTER[c.no][0]].color); p.append(portrait(c.no)); p.title = Z.byNo[c.no].name; dk.append(p); }
-  const go = el('button', 'btn lit xl go', '출격'); go.onclick = () => startBattle(rg.id, pick.diff);
+  const go = el('button', 'btn lit xl go', '출격'); go.onclick = () => startBattle(rg.id, pick.diff, pick.stage);
   const edit = el('button', 'btn', '덱 편성'); edit.onclick = () => openPanel('deck');
   const row = el('div', 'go-row'); row.append(dk, edit, go); info.append(row);
   wrap.append(list, info); body.append(wrap);
@@ -403,6 +433,19 @@ function drawNecro(fresh) {
   const n = save.necro, cur = necroStage(n.lv), p = necroPower(n.lv);
   const body = head('묘지기', `Lv <b>${n.lv}</b> / ${NECRO_MAX_LV} · 다음 레벨까지 ${n.lv >= NECRO_MAX_LV ? '-' : fmt(necroXpNeed(n.lv) - n.xp)} 경험치`);
   body.append(el('p', 'dim', '전투 경험치로 레벨이 올라요. 모습은 몇십 레벨에 한 번씩만 바뀌고, 바뀔 때마다 새 술법이 더해져요. 앞 술법도 그대로 남아요.'));
+  // 강화: 뼛가루로 사는 영구 능력치
+  body.append(el('h4', 'up-head', `강화 <small>뼛가루 ${fmt(save.dust)}</small>`));
+  const ups = el('div', 'necro-ups');
+  for (const [k, d] of Object.entries(NECRO_UP)) {
+    const l = save.necro.up[k] || 0, c = canUp(k), row = el('div', 'up-row');
+    row.append(el('div', 'ut', `<b>${d.name}</b><small>${d.desc}</small>`));
+    row.append(el('div', 'pips', Array.from({ length: d.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('') + `<small>${d.fmt(l)}</small>`));
+    const b = el('button', 'btn' + (c.ok ? ' lit' : ''), l >= d.max ? '최대' : `${ico('bone')} ${fmt(c.cost)}`);
+    b.disabled = !c.ok; b.title = c.why || '';
+    b.onclick = () => { if (doUp(k)) { sfx('buff'); toast(`${d.name} ${l + 1}단계`); refreshTop(); drawNecro(false); const r2 = $('panelBody').querySelectorAll('.up-row')[Object.keys(NECRO_UP).indexOf(k)]; if (r2) { r2.classList.remove('pop'); void r2.offsetWidth; r2.classList.add('pop'); } } };
+    row.append(b); ups.append(row);
+  }
+  body.append(fresh ? stagger(ups) : ups);
   const lad = el('div', 'ladder');
   NECRO_STAGES.forEach((st, i) => {
     const got = i <= cur, c = el('div', 'rung' + (i === cur ? ' on' : '') + (got ? '' : ' locked'));
@@ -418,17 +461,17 @@ function drawNecro(fresh) {
 }
 
 // ═════════ 전투 ═════════
-function startBattle(rid, diff) {
+function startBattle(rid, diff, stage = STAGES) {
   unlockAudio();
   if (!deckCards().length) { toast('덱이 비었어요'); openPanel('deck'); return; }
-  swap(() => beginBattle(rid, diff));
+  swap(() => beginBattle(rid, diff, stage));
 }
-function beginBattle(rid, diff) {
+function beginBattle(rid, diff, stage = STAGES) {
   closePanel(true);
   const rg = REGIONS.find((r) => r.id === rid);
   battle = new Battle({
     region: rid, diff, sprites: Z, catalog: Z.list, bossSprite: bossSprites[rid], bgCanvas: bgs[rid],
-    necroSprites: NECRO, necroLv: save.necro.lv, deck: deckCards(),
+    necroSprites: NECRO, necroLv: save.necro.lv, deck: deckCards(), stage, minions: MIN, up: save.necro.up,
     onEnd: (r) => setTimeout(() => showResult(r), 900),
   });
   battle.speed = save.opts.speed;
@@ -437,10 +480,11 @@ function beginBattle(rid, diff) {
   setMode('battle'); $('result').hidden = true;
   buildCards();
   hudPrev = { hp: battle.boss.hp };
-  $('bossName').textContent = rg.bossName; $('stageTag').textContent = `${rg.name} ${DIFFS[diff]}`;
+  const isBoss = stage >= STAGES, title = isBoss ? rg.bossName : `${rg.name} ${stage + 1}구역`;
+  $('bossName').textContent = title; $('stageTag').textContent = `${rg.name} ${DIFFS[diff]} · ${stageLabel(stage)}`;
   $('necroPlateName').textContent = `${NECRO_STAGES[battle.necroStage].name} Lv ${save.necro.lv}`;
-  banner(rg.bossName, `${rg.name} ${DIFFS[diff]} · 약점 ${rg.weak.map((e) => ELEMENTS[e].name).join(', ')} · 내성 ${rg.resist.map((e) => ELEMENTS[e].name).join(', ')}`);
-  sfx('roar'); bgm('battle');
+  banner(title, `${isBoss ? rg.name + ' ' + DIFFS[diff] : rg.bossName + '의 졸개들'} · 약점 ${rg.weak.map((e) => ELEMENTS[e].name).join(', ')} · 내성 ${rg.resist.map((e) => ELEMENTS[e].name).join(', ')}`);
+  sfx(isBoss ? 'roar' : 'warn'); bgm('battle');
 }
 function drawBattle(ctx) {
   const B = battle, sh = B.shakeOffset();
@@ -465,7 +509,8 @@ function buildCards() {
     e.onclick = () => { unlockAudio(); battle.selected = battle.selected === i ? -1 : i; sfx('ui'); };
     c.el = e; c.cdEl = cd; c.cdnEl = cdn; box.append(e);
   });
-  const mb = $('manaBar'); mb.innerHTML = ''; for (let i = 0; i < 10; i++) mb.append(document.createElement('i'));
+  const mb = $('manaBar'); mb.innerHTML = ''; for (let i = 0; i < battle.manaMax; i++) mb.append(document.createElement('i'));
+  $('manaMax').textContent = '/' + battle.manaMax;
 }
 const ST_NAMES = { burn: ['화상', '#ff9a50'], poison: ['독', '#a8e64a'], bleed: ['출혈', '#ff5a6a'], chill: ['냉기', '#bfe8ff'], frozen: ['빙결', '#eafcff'], wet: ['젖음', '#9ad6ff'], rot: ['부패', '#8ac43a'], armor: ['방어 파괴', '#d4d4d6'], melt: ['용해', '#ffa030'], blind: ['실명', '#e8c890'], fear: ['공포', '#fffcf0'], vuln: ['취약', '#ff7a6a'], slow: ['둔화', '#9ad6ff'] };
 let hudPrev = { hp: 0 }, hudT = 0;
@@ -477,7 +522,7 @@ function hud() {
   hudPrev.hp = bs.hp;
   $('shieldFill').style.width = bs.shieldMax ? (bs.shield / bs.maxHp) * 100 + '%' : '0%';
   $('hpText').textContent = `${fmt(Math.max(0, Math.ceil(bs.hp)))} / ${fmt(bs.maxHp)}`;
-  $('bossPhase').textContent = bs.phase === 2 ? '2페이즈' : '';
+  $('bossPhase').textContent = bs.horde ? `무리 ${bs.wave + 1}/${bs.waves.length}` : bs.phase === 2 ? '2페이즈' : '';
   const gro = bs.groggyT > 0; $('stgFill').style.width = (gro ? 100 : (bs.stagger / bs.staggerMax) * 100) + '%'; $('stgFill').parentElement.classList.toggle('full', gro);
   const t = Math.max(0, B.time), tm = $('timer');
   tm.textContent = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; tm.classList.toggle('rage', t > 120);
@@ -494,7 +539,7 @@ function hud() {
   hudT += 1 / 60; paintNecroPic($('necroPic'), hudT);
   const alive = B.units.filter((u) => !u.dead).length;
   const gs = Math.round(B.guardShare() * 100);
-  const sy = `<span class="chip guard" style="color:${gs ? '#b8f070' : '#ff5a5a'}" title="살아 있는 좀비가 묘지기 대신 공격을 막아 줍니다">수호 ${gs}%</span><span class="chip" style="color:#b9a99a">좀비 ${alive}/${MAX_UNITS}</span>` + Object.entries(B.syn).map(([k, n]) => `<span class="chip" style="color:#f2c14e">${k} ${n}</span>`).join('');
+  const sy = (B.boss.horde ? '' : `<span class="chip guard" style="color:${gs ? '#b8f070' : '#ff5a5a'}" title="살아 있는 좀비가 묘지기 대신 공격을 막아 줍니다">수호 ${gs}%</span>`) + `<span class="chip" style="color:#b9a99a">좀비 ${alive}/${MAX_UNITS}</span>` + Object.entries(B.syn).map(([k, n]) => `<span class="chip" style="color:#f2c14e">${k} ${n}</span>`).join('');
   if ($('syn')._h !== sy) { $('syn').innerHTML = sy; $('syn')._h = sy; }
   $('manaNum').textContent = Math.floor(B.mana);
   [...$('manaBar').children].forEach((e, i) => { const f = clamp(B.mana - i); e.style.setProperty('--f', f * 100 + '%'); e.classList.toggle('full', f >= 1); });
@@ -536,21 +581,23 @@ function showResult(r) {
   const rw = applyResult(r), box = $('result');
   const rg = REGIONS.find((q) => q.id === r.region);
   const lvUp = rw.lvAfter > rw.lvBefore, evo = rw.stageAfter > rw.stageBefore;
+  const st0 = r.stage ?? STAGES, nx = st0 + 1, nextOk = r.win && st0 < STAGES && unlockedStage(r.region, r.diff, nx);
   let k = 0; const rwd = (h) => `<span style="--i:${k++}">${h}</span>`;
   box.className = 'result ' + (r.win ? 'win' : 'lose');
-  box.innerHTML = `<div class="box"><h2>${r.win ? (rw.first ? '해 조각 회수' : '승리') : '패배'}</h2>
-    <p class="dim">${rg.bossName} · ${rg.name} ${DIFFS[r.diff]}</p>
+  box.innerHTML = `<div class="box"><h2>${r.win ? (rw.sun ? '해 조각 회수' : rw.first && st0 < STAGES ? '구역 돌파' : '승리') : '패배'}</h2>
+    <p class="dim">${(r.stage ?? STAGES) >= STAGES ? rg.bossName : rg.name + ' ' + (r.stage + 1) + '구역'} · ${rg.name} ${DIFFS[r.diff]}</p>
     <div class="stars">${[0, 1, 2].map((i) => ico('star', i < r.stars ? '' : 'off')).join('')}</div>
     <dl><dt>시간</dt><dd>${Math.floor(r.time)}초</dd><dt>총 피해</dt><dd>${fmt(r.stats.damage)}</dd><dt>최대 한 방</dt><dd>${fmt(r.stats.maxHit)}</dd>
     <dt>소환 · 스킬 · 경직</dt><dd>${r.stats.summons} · ${r.stats.skills} · ${r.stats.groggy}</dd></dl>
     <div class="rewards">${rw.gems ? rwd(`${ico('gem')}+${fmt(rw.gems)}`) : ''}${rwd(`${ico('bone')}+${fmt(rw.dust)}`)}${rwd(`<b class="xp">경험치 +${rw.xp}</b>`)}${rw.sun ? rwd(`${ico('sun')}<b class="sun">해 조각</b>`) : ''}</div>
-    ${rw.first ? `<p class="gold">첫 클리어 영혼석 ${firstClearGems(r.diff)}${rw.newStars ? ` · 새 별 ${rw.newStars}개` : ''}</p>` : rw.newStars ? `<p class="gold">새 별 ${rw.newStars}개 · 영혼석 +${rw.newStars * 30}</p>` : ''}
+    ${rw.first ? `<p class="gold">첫 클리어 영혼석 ${rw.firstGems}${rw.newStars ? ` · 새 별 ${rw.newStars}개` : ''}</p>` : rw.newStars ? `<p class="gold">새 별 ${rw.newStars}개 · 영혼석 +${rw.newStars * 30}</p>` : ''}
     ${lvUp ? `<p class="lvup">묘지기 Lv ${rw.lvBefore} → <b>${rw.lvAfter}</b>${evo ? ' · 몸에 변화가 일어나요' : ''}</p>` : ''}
-    <div class="btns"><button id="again" class="btn">다시 도전</button><button id="toLobby" class="btn lit">${evo ? '계속' : '로비로'}</button></div></div>`;
+    <div class="btns"><button id="again" class="btn">다시 도전</button>${nextOk ? '<button id="nextSt" class="btn lit">다음 ' + stageLabel(nx) + '</button>' : ''}<button id="toLobby" class="btn${nextOk ? '' : ' lit'}">${evo ? '계속' : '로비로'}</button></div></div>`;
   box.hidden = false;
   sfx(r.win ? 'bigreveal' : 'groan');
   setTimeout(refreshTop, 1100);
-  $('again').onclick = () => { if (evo) playEvolve(rw, () => beginBattle(r.region, r.diff)); else startBattle(r.region, r.diff); };
+  $('again').onclick = () => { if (evo) playEvolve(rw, () => beginBattle(r.region, r.diff, st0)); else startBattle(r.region, r.diff, st0); };
+  if (nextOk) $('nextSt').onclick = () => { pick = { region: r.region, diff: r.diff, stage: nx }; if (evo) playEvolve(rw, () => beginBattle(r.region, r.diff, nx)); else startBattle(r.region, r.diff, nx); };
   $('toLobby').onclick = () => { if (evo) playEvolve(rw, toLobby); else swap(toLobby); };
 }
 function playEvolve(rw, then) {
@@ -611,13 +658,13 @@ function enterGame() {
   if (save.opts.mute) audio.on = false; soundIcon();
   if (document.fonts) await Promise.all(['8px Galmuri7', '10px Galmuri9', '12px Galmuri11', '14px Galmuri14'].map((f) => document.fonts.load(f).catch(() => {})));
   $('bootMsg').textContent = '좀비 이백 구를 깨우는 중…';
-  [Z, NECRO] = await Promise.all([loadZombies(), loadNecro(NECRO_STAGES)]);
+  [Z, NECRO, MIN] = await Promise.all([loadZombies(), loadNecro(NECRO_STAGES), loadMinions()]);
   $('bootMsg').textContent = '재앙들이 눈을 뜨는 중…';
   for (const rg of PLAYABLE) {
     bossSprites[rg.id] = await loadBoss('assets/bosses/' + rg.file, undefined, rg.flip);
     bgs[rg.id] = paintBackground(rg, rg.id.length * 7);
   }
-  // 개발용 주소 매개변수: ?lv=46 묘지기 레벨, ?gems=9999 영혼석, ?go=frost:0 바로 전투, ?panel=codex, ?skip 타이틀 건너뛰기
+  // 개발용 주소 매개변수: ?lv=46 묘지기 레벨, ?gems=9999 영혼석, ?go=frost:0 보스 / ?go=frost:0:2 잡몹 3구역 바로 전투, ?panel=codex, ?skip 타이틀 건너뛰기
   const q = new URLSearchParams(location.search);
   if (q.get('lv')) { save.necro.lv = clamp(+q.get('lv'), 1, NECRO_MAX_LV); save.necro.xp = 0; }
   if (q.get('gems')) save.gems = +q.get('gems');
@@ -628,7 +675,7 @@ function enterGame() {
   const demoPull = (nos) => { const res = nos.map((no) => ({ no, grade: ROSTER[no][0], isNew: true, shards: 0 })); const nsp = NECRO[necroStage(save.necro.lv)]; closePanel(true); scene = res.length > 1 ? new Grave10Scene(res, Z, nsp) : new GraveScene(res[0], Z, nsp); scene.onDone = () => swap(() => showPullSummary(res)); setMode('cine'); };
   window.__tmz = { save, startBattle, beginBattle, openPanel, doPull, demoPull, playEvolve, toLobby, get scene() { return scene; }, get battle() { return battle; }, get mode() { return mode; } };
   if (q.has('skip') || q.get('go') || q.get('panel')) { setMode('lobby'); refreshTop(); }
-  if (q.get('go')) { const [rid, d] = q.get('go').split(':'); beginBattle(rid, +d || 0); }
+  if (q.get('go')) { const [rid, d, st] = q.get('go').split(':'); beginBattle(rid, +d || 0, st == null || st === 'b' ? STAGES : +st); }
   if (q.get('panel')) openPanel(q.get('panel'));
   requestAnimationFrame(loop);
 })();

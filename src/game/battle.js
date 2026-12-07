@@ -1,5 +1,7 @@
 // 전투 한 판. 로직(update)과 그리기(render)를 분리해 Node에서도 시뮬레이션할 수 있다.
 import { Boss } from './boss.js';
+import { Horde } from './horde.js';
+import { STAGES } from '../data/stages.js';
 import { Unit } from './unit.js';
 import { Body } from './body.js';
 import { KITS } from '../data/kits.js';
@@ -29,7 +31,11 @@ export class Battle {
     this.time = 0; this.freezeT = 0; this.slowT = 0; this.speed = 1;
     // 묘지기: 레벨에 따라 모습(단계)과 술법이 바뀐다
     this.necroLv = o.necroLv || o.acctLv || 1; this.necroStage = necroStage(this.necroLv); this.np = necroPower(this.necroLv);
-    this.mana = 5; this.manaMax = 10; this.manaRegen = 0.7 * this.np.regen * (this.necroStage >= 1 ? 1.05 : 1);
+    // 묘지기 강화(뼛가루로 산 것): 마나 최대치·회복·시작 마나·체력
+    const up = this.up = { mana: 0, regen: 0, start: 0, hp: 0, ...(o.up || {}) };
+    this.manaMax = 10 + up.mana; this.mana = Math.min(this.manaMax, 5 + up.start);
+    this.manaRegen = 0.7 * this.np.regen * (this.necroStage >= 1 ? 1.05 : 1) * (1 + 0.06 * up.regen);
+    this.np.hp = Math.round(this.np.hp * (1 + 0.08 * up.hp));
     this.units = []; this.projs = []; this.effects = []; this.warns = []; this.hazards = []; this.objects = []; this.timers = [];
     this.fx = new Fx(11);
     this.shakeAmp = 0; this.shakeT = 0; this.screenFlash = null;
@@ -42,7 +48,9 @@ export class Battle {
       const r = ROSTER[d.no];
       return { ...d, cost: r[3], cdMax: r[4], cd: 0 };
     });
-    this.boss = new Boss(this.region, this.diff, this, o.bossSprite);
+    // 구역: 0~4는 잡몹 무리, 그 뒤(기본값)는 보스
+    this.stage = o.stage ?? STAGES;
+    this.boss = this.stage < STAGES ? new Horde(this.region, this.stage, this) : new Boss(this.region, this.diff, this, o.bossSprite);
     this.state = 'intro'; this.introT = 1.6; this.endT = 0; this.result = null;
     this.selected = -1;
     this.bg = o.bgCanvas || null;
@@ -107,10 +115,10 @@ export class Battle {
       if (bs.shield <= 0) { dmg = (-bs.shield / (elem === 'fire' ? 2 : 1)) * 0.6; bs.shield = 0; this.fx.number(bs.x, bs.y - 50, '갑주 파괴!', { color: '#bfe8ff', big: true }); sfx('ice'); bs.addStagger(30); this.fx.debris(bs.x, bs.y - 20, 18, { ramp: RAMP.ice }); }
       else dmg *= 0.0;
     }
-    bs.hp -= dmg;
+    const x = o.x ?? bs.frontX + 2, y = o.y ?? bs.y - (bs.horde ? 8 : 16);
+    if (bs.horde) bs.hurt(dmg, o, o.x ?? null, o.y ?? null); else bs.hp -= dmg;
     if (bs.heldUnit) bs.held.dmg += dmg;
     this.stats.damage += dmg; this.stats.maxHit = Math.max(this.stats.maxHit, dmg);
-    const x = o.x ?? bs.frontX + 2, y = o.y ?? bs.y - 16;
     if (!o.dot) {
       const power = clamp(o.power ?? 0.4, 0, 1.5) * (crit ? 1.3 : 1);
       bs.hit(power);
@@ -129,7 +137,7 @@ export class Battle {
       const txt = bs.shield > 0 && dmg === 0 ? '흡수' : Math.round(dmg) + tag;
       this.fx.number(x, y - 6, txt, { color: crit ? '#ffe14a' : o.dot ? (o.color || '#c8c8c8') : ELEM_NUM[elem], big: crit || dmg > 120, life: o.dot ? 0.6 : 0.8 });
     }
-    if (bs.hp <= 0 && !bs.dead) this.bossDie();
+    if (bs.hp <= 0.5 && !bs.dead) this.bossDie();
     return dmg;
   }
   status(name, o = {}) {
@@ -230,7 +238,15 @@ export class Battle {
     sfx('stagger');
   }
   bossDie() {
-    const bs = this.boss; bs.dead = true; bs.hp = 0; bs.cancel?.();
+    const bs = this.boss;
+    if (bs.horde) {
+      // 무리 소탕: 짧고 가볍게
+      bs.dead = true; this.freeze(0.12); this.slowT = 0.8; this.flashScreen('#ffffff', 0.1, 0.4); sfx('stagger');
+      this.fx.number(bs.last.x, bs.last.y - 30, '소탕!', { color: '#ffe27a', big: true });
+      this.after(1.4, () => this.end(true));
+      return;
+    }
+    bs.dead = true; bs.hp = 0; bs.cancel?.();
     this.freeze(0.3); this.slowT = 1.4; this.shake(5); this.flashScreen('#ffffff', 0.18, 0.9);
     sfx('boom');
     for (let i = 0; i < 6; i++) this.after(0.2 + i * 0.22, () => {
@@ -247,7 +263,7 @@ export class Battle {
     if (this.result) return;
     const n = this.necro;
     const stars = win ? 1 + (this.time <= 90 ? 1 : 0) + (n.hp >= n.maxHp * 0.5 ? 1 : 0) : 0;
-    this.result = { win, stars, time: this.time, stats: this.stats, region: this.region.id, diff: this.diff };
+    this.result = { win, stars, time: this.time, stats: this.stats, region: this.region.id, diff: this.diff, stage: this.stage };
     this.state = 'end';
     if (this.o.onEnd) this.o.onEnd(this.result);
   }
@@ -413,7 +429,7 @@ export class Battle {
     const ents = [];
     for (const u of this.units) ents.push({ y: u.y, d: () => u.draw(ctx, v) });
     for (const ob of this.objects) if (ob.draw) ents.push({ y: ob.y, d: () => ob.draw(ctx, v, ob) });
-    ents.push({ y: this.boss.y, d: () => this.boss.draw(ctx, v) });
+    if (this.boss.horde) for (const e of this.boss.ents()) ents.push({ y: e.y, d: () => e.d(ctx, v) }); else ents.push({ y: this.boss.y, d: () => this.boss.draw(ctx, v) });
     if (this.necro.body) ents.push({ y: this.necro.y, d: () => { this.necro.body.draw(ctx, v); drawLantern(ctx, v, this, this.shakeT); } });
     if (this.necroStage >= 2 && !this.boss.dead) drawWraiths(ctx, v, this);
     ents.sort((a, b) => a.y - b.y);
@@ -442,6 +458,7 @@ function drawNecroHp(ctx, v, B) {
   D.rect(ctx, v, x, y, W * n.ghost, 3, '#fff3d8');
   const low = k < 0.35, col = low ? (Math.sin(B.time * 12) > 0 ? '#ff5a5a' : '#d83a48') : '#9ae64a';
   D.rect(ctx, v, x, y, W * k, 3, col); D.rect(ctx, v, x, y, W * k, 1, low ? '#ffb0a0' : '#d8ffb0');
+  if (B.boss.horde) return; // 잡몹 구역은 수호와 무관(잡몹이 직접 걸어와 때린다)
   const share = B.guardShare(), pips = Math.round(share / GUARD.per), max = Math.round(GUARD.max / GUARD.per);
   for (let i = 0; i < max; i++) D.rect(ctx, v, x + i * 4, y + 5, 3, 2, i < pips ? '#d8ffb0' : '#3a2c38', i < pips ? 0.95 : 0.8);
 }

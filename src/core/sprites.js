@@ -33,6 +33,18 @@ export async function loadZombies(base = 'assets/zombies/') {
   return { list: cat.map((z) => byNo[z.no]), byNo, byId };
 }
 
+// 잡몹 팩: 지역 보스마다 열 종. 원본은 오른쪽을 본다(그릴 때 facing=-1로 뒤집는다).
+export async function loadMinions(base = 'assets/minions/') {
+  const [meta, atlas, img] = await Promise.all([fetch(base + 'minions.json').then((r) => r.json()), fetch(base + 'minions_atlas.json').then((r) => r.json()), loadImage(base + 'minions_atlas.png')]);
+  const byId = {};
+  for (const m of meta.minions) {
+    const frames = []; for (let i = 0; i < m.frames; i++) { const f = atlas.frames[`${m.id}_${i}`].frame; frames.push(cut(img, f.x, f.y, f.w, f.h)); }
+    const conv = (a) => ({ frames: a.frames, ms: a.durations });
+    byId[m.id] = { ...m, frames, animations: { idle: conv(m.animations.idle), walk: conv(m.animations.walk), hit: conv(m.animations.hit) }, ax: m.frameWidth / 2, ay: Math.round(m.frameHeight * m.anchor.y) + 1 };
+  }
+  return { byId, list: meta.minions.map((m) => byId[m.id]) };
+}
+
 export async function loadBoss(file, anchorY = 0.965, flip = false) {
   let img = await loadImage(file);
   if (flip) { // 보스가 왼쪽(좀비 쪽)을 보도록 그림을 좌우로 뒤집는다

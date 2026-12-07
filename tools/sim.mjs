@@ -18,7 +18,7 @@ const REGS = process.env.REG ? process.env.REG.split(',') : REGIONS.filter((r) =
 for (const reg of REGS) for (let run = 0; run < N; run++) {
   const pool = process.env.POOL ? (([a, b]) => Object.keys(KITS).map(Number).filter((n) => n >= a && n <= b))(process.env.POOL.split("-").map(Number)) : Object.keys(KITS).map(Number);
   const deck = process.env.DECK ? process.env.DECK.split(",").map((n) => ({ no: +n, lv: +(process.env.LV || 1), star: 1 })) : []; while (deck.length < 6) { const n = pool[Math.floor(rnd() * pool.length)]; if (!deck.find((d) => d.no === n)) deck.push({ no: n, lv: +(process.env.LV || 1), star: 1 }); }
-  const B = new Battle({ region: reg, diff: +(process.env.DIFF || 0), deck, sprites, catalog, onEnd() {} });
+  const B = new Battle({ region: reg, diff: +(process.env.DIFF || 0), stage: process.env.STAGE != null ? +process.env.STAGE : undefined, deck, sprites, catalog, onEnd() {} });
   const origSkill = {};
   let frames = 0;
   try {

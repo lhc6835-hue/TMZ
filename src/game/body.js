@@ -14,7 +14,7 @@ export class Body {
     this.walkPhase = 0; this.walkAmt = 0; this.lastX = x; this.lastY = y;
     this.flashT = 0; this.freezeT = 0; this.alpha = 1;
     this.keys = null; this.kt = 0; this.ki = 0;
-    this.breath = 1;
+    this.breath = 1; this.scale = 1;
   }
   // 목표 자세를 정한다. k가 클수록 빠르게, d가 작을수록 많이 출렁인다.
   pose(p, k = 200, d = 17) {
@@ -85,11 +85,11 @@ export class Body {
     const py = (this.y - this.z - c.oy.v - lift + jy - v.cy) * S;
     // 그림자: 몸이 뜨면 작고 옅어진다
     const hgt = this.z + c.oy.v + lift;
-    D.ellipse(ctx, v, this.x + c.ox.v * this.facing, this.y, this.s.frameWidth * 0.32 * clamp(1 - hgt * 0.03, 0.5, 1) * c.sx.v, 1.4, '#2a1c24', 0.32 * this.alpha * clamp(1 - hgt * 0.05, 0.3, 1));
+    D.ellipse(ctx, v, this.x + c.ox.v * this.facing, this.y, this.s.frameWidth * 0.32 * this.scale * clamp(1 - hgt * 0.03, 0.5, 1) * c.sx.v, 1.4, '#2a1c24', 0.32 * this.alpha * clamp(1 - hgt * 0.05, 0.3, 1));
     const fr = this.s.frames[this.frameIndex()];
     ctx.save();
     ctx.translate(px, py); ctx.rotate(rot * this.facing); ctx.transform(1, 0, -lean, 1, 0, 0);
-    ctx.scale(sx * this.facing * S, sy * S);
+    ctx.scale(sx * this.facing * S * this.scale, sy * S * this.scale);
     ctx.globalAlpha = this.alpha;
     if (this.filter) ctx.filter = this.filter;
     ctx.drawImage(fr.img, -this.s.ax, -this.s.ay);

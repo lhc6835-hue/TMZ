@@ -314,7 +314,7 @@ body.lowhp::after { content: ''; position: fixed; inset: 0; pointer-events: none
 .mana { width: 128px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .mana-num b { font: 30px Galmuri14, sans-serif; color: var(--soul2); text-shadow: 0 0 12px rgba(154, 230, 74, .55), 0 2px 0 #0d1a06; font-variant-numeric: tabular-nums; }
 .mana-num small { color: var(--faint); }
-.mana-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; height: 16px; }
+.mana-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; height: 16px; }
 .mana-bar i { position: relative; background: #08050a; box-shadow: 0 0 0 1px #2b2230; overflow: hidden; }
 .mana-bar i::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--f, 0%); background: linear-gradient(var(--soul2) 0 2px, var(--soul) 2px); }
 .mana-bar i.full::after { box-shadow: 0 0 6px var(--soul); }
@@ -369,3 +369,36 @@ body.lowhp::after { content: ''; position: fixed; inset: 0; pointer-events: none
   .stage-tag { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* 구역 길: 1 → 5 → 보스 */
+.stage-path { display: flex; align-items: stretch; gap: 0; margin: 2px 0; }
+.stage-path .node { position: relative; flex: 1; min-width: 0; display: grid; place-items: center; gap: 1px; padding: 4px 2px; border: 9px solid transparent; border-image: var(--fr-cell) 3 fill / 9px; color: var(--ink); background: none; cursor: pointer; font: inherit; transition: transform .15s var(--spring); }
+.stage-path .node + .node { margin-left: 6px; }
+.stage-path .node + .node::before { content: ''; position: absolute; left: -16px; top: 50%; width: 8px; height: 2px; background: var(--stone3); }
+.stage-path .node.done + .node::before { background: var(--soul); }
+.stage-path .node b { font: 14px Galmuri14, sans-serif; }
+.stage-path .node span { font-size: 9px; color: var(--gold2); letter-spacing: -1px; }
+.stage-path .node.boss { flex: 1.4; } .stage-path .node.boss b { color: var(--blood); }
+.stage-path .node.on { border-image-source: var(--fr-lit); transform: translateY(-2px); }
+.stage-path .node:disabled { opacity: .45; cursor: default; } .stage-path .node:disabled span { color: var(--faint); }
+.stage-path .node:not(:disabled):hover { transform: translateY(-2px); }
+.r-banner .mobs { position: absolute; right: 8px; bottom: 6px; display: flex; align-items: flex-end; gap: 6px; }
+.r-banner .mobs canvas { position: static; transform: scaleX(-1); animation: mobBob 1.1s ease-in-out infinite; animation-delay: calc(var(--i) * -.27s); image-rendering: pixelated; }
+@keyframes mobBob { 50% { translate: 0 -3px; } }
+
+/* 묘지기 강화 */
+.up-head { margin: 14px 0 4px; font: 16px Galmuri14, sans-serif; font-weight: normal; } .up-head small { font: 12px Galmuri11, sans-serif; color: var(--dim); margin-left: 8px; }
+.necro-ups { display: grid; gap: 4px; }
+.up-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 96px; gap: 10px; align-items: center; padding: 2px 6px; border: 9px solid transparent; border-image: var(--fr-cell) 3 fill / 9px; }
+.up-row .ut b { display: block; font: 14px Galmuri14, sans-serif; } .up-row .ut small { color: var(--dim); font-size: 11px; }
+.up-row .pips { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.up-row .pips i { width: 7px; height: 10px; background: #2a1c26; box-shadow: inset 0 0 0 1px #4a3640; }
+.up-row .pips i.on { background: var(--soul); box-shadow: inset 0 -3px 0 var(--soulDk), inset 0 2px 0 var(--soul2); }
+.up-row .pips small { width: 100%; font-size: 11px; color: var(--soul2); }
+.up-row .btn { white-space: nowrap; }
+.up-row.pop { animation: upPop .4s var(--spring); }
+@keyframes upPop { 30% { transform: scale(1.03); filter: brightness(1.5); } }
+@media (max-width: 560px) { .up-row { grid-template-columns: minmax(0, 1fr) 84px; } .up-row .pips { grid-column: 1 / -1; grid-row: 2; } }
+
+.stage-dl { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); }
+@media (max-width: 700px) { .stage-dl { grid-template-columns: max-content minmax(0, 1fr); } }
