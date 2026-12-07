@@ -56,6 +56,8 @@ const ICONS = {
   mute: [['....aaaa', '....abba', '....a..a', '.c..a.c.', '.aca.ca.', 'abcbcba.', 'abbcbba.', '.acaca..'], { a: '#1a1016', b: '#56495c', c: '#e8475a' }],
   skull: [['..aaaaaa..', '.abbbbbba.', 'abbbbbbbba', 'abccbbccba', 'abccbbccba', 'abbbaabbba', '.abbbbbba.', '..ababab..', '..aaaaaa..'], { a: '#1a1016', b: '#efe3cc', c: '#3f7a1c' }],
   flask: [['...aaa..', '...aba..', '..abbba.', '.abcccba', 'abccdcca', 'abcccdca', '.abcccba', '..aaaaa.'], { a: '#1a1016', b: '#56495c', c: '#3f7a1c', d: '#9ae64a' }],
+  full: [['aaa..aaa', 'abb..bba', 'ab....ba', '........', '........', 'ab....ba', 'abb..bba', 'aaa..aaa'], { a: '#1a1016', b: '#9ae64a' }],
+  win: [['.ab..ba.', 'aab..baa', 'bbb..bbb', '........', '........', 'bbb..bbb', 'aab..baa', '.ab..ba.'], { a: '#1a1016', b: '#efe3cc' }],
   star: [['....a....', '...aba...', 'aaabbbaaa', '.abbbbba.', '..abbba..', '.abbabba.', '.aa...aa.'], { a: '#8c5f18', b: '#f2c14e' }],
 };
 export function icon(name, scale = 1) {

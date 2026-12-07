@@ -1,0 +1,9 @@
+{
+  "name": "망자의 군주",
+  "short_name": "망자의 군주",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d0810",
+  "theme_color": "#0d0810"
+}

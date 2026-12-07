@@ -642,6 +642,27 @@ $('panelClose').onclick = () => { sfx('ui'); closePanel(); };
 $('auto').onclick = (e) => { auto = !auto; e.currentTarget.classList.toggle('on', auto); sfx('ui'); };
 $('speed').onclick = (e) => { const s = save.opts.speed; save.opts.speed = s === 1 ? 2 : 1; persist(); e.currentTarget.textContent = '×' + save.opts.speed; if (battle) battle.speed = save.opts.speed; sfx('ui'); };
 $('retreat').onclick = () => { if (battle && battle.state === 'fight' && confirm('후퇴할까요? 이번 전투는 패배로 처리돼요.')) { battle.o.onEnd = null; battle.end(false); showResult(battle.result); } };
+// ── 전체화면: 첫 터치·클릭·키 입력에서 자동으로 들어간다(브라우저는 사용자 동작 없이는 허락하지 않는다).
+// 휴대폰은 나갔다가도 다시 화면을 누르면 돌아오고, 컴퓨터는 처음 한 번만. 버튼으로 끄면 다시 켤 때까지 자동으로 들어가지 않는다.
+const fsEl = document.documentElement, fsReq = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+let fsAsked = false;
+function enterFs() {
+  if (!fsReq || fsOn()) return;
+  try { const p = fsReq.call(fsEl, { navigationUI: 'hide' }); if (p && p.then) p.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {}); } catch (e) { /* 막힌 브라우저 */ }
+}
+function exitFs() { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {}); }
+function fsIcon() { const b = $('fsBtn'); b.hidden = !fsReq; b.innerHTML = ico(fsOn() ? 'win' : 'full'); }
+function autoFs(e) {
+  if (save.opts.fs === false || fsOn() || (e.target && e.target.closest && e.target.closest('#fsBtn'))) return;
+  if (!fsAsked || e.pointerType === 'touch') { fsAsked = true; enterFs(); }
+}
+addEventListener('pointerdown', autoFs, true);
+addEventListener('keydown', autoFs, true);
+document.addEventListener('fullscreenchange', () => { fsIcon(); resize(); });
+document.addEventListener('webkitfullscreenchange', () => { fsIcon(); resize(); });
+$('fsBtn').onclick = () => { sfx('ui'); if (fsOn()) { save.opts.fs = false; exitFs(); } else { save.opts.fs = true; enterFs(); } persist(); };
+fsIcon();
 function soundIcon() { $('soundBtn').innerHTML = ico(audio.on ? 'note' : 'mute'); }
 $('soundBtn').onclick = () => { unlockAudio(); audio.on = !audio.on; save.opts.mute = !audio.on; persist(); soundIcon(); bgm(audio.on ? (mode === 'battle' ? 'battle' : 'lobby') : null); };
 $('startBtn').onclick = () => enterGame();
@@ -656,14 +677,13 @@ function enterGame() {
 (async () => {
   setMode('title'); $('startBtn').disabled = true;
   if (save.opts.mute) audio.on = false; soundIcon();
-  if (document.fonts) await Promise.all(['8px Galmuri7', '10px Galmuri9', '12px Galmuri11', '14px Galmuri14'].map((f) => document.fonts.load(f).catch(() => {})));
+  // 글꼴·스프라이트·보스 그림을 한꺼번에 받는다(index.html의 preload로 이미 내려받는 중)
   $('bootMsg').textContent = '좀비 이백 구를 깨우는 중…';
-  [Z, NECRO, MIN] = await Promise.all([loadZombies(), loadNecro(NECRO_STAGES), loadMinions()]);
+  const fonts = document.fonts ? Promise.all(['8px Galmuri7', '10px Galmuri9', '12px Galmuri11', '14px Galmuri14'].map((f) => document.fonts.load(f).catch(() => {}))) : null;
+  [Z, NECRO, MIN] = await Promise.all([loadZombies(), loadNecro(NECRO_STAGES), loadMinions(), fonts]);
   $('bootMsg').textContent = '재앙들이 눈을 뜨는 중…';
-  for (const rg of PLAYABLE) {
-    bossSprites[rg.id] = await loadBoss('assets/bosses/' + rg.file, undefined, rg.flip);
-    bgs[rg.id] = paintBackground(rg, rg.id.length * 7);
-  }
+  await Promise.all(PLAYABLE.map(async (rg) => { bossSprites[rg.id] = await loadBoss('assets/bosses/' + rg.file, undefined, rg.flip); }));
+  for (const rg of PLAYABLE) bgs[rg.id] = paintBackground(rg, rg.id.length * 7);
   // 개발용 주소 매개변수: ?lv=46 묘지기 레벨, ?gems=9999 영혼석, ?go=frost:0 보스 / ?go=frost:0:2 잡몹 3구역 바로 전투, ?panel=codex, ?skip 타이틀 건너뛰기
   const q = new URLSearchParams(location.search);
   if (q.get('lv')) { save.necro.lv = clamp(+q.get('lv'), 1, NECRO_MAX_LV); save.necro.xp = 0; }

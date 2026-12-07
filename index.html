@@ -2,11 +2,69 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0810">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
 <title>망자의 군주</title>
+<link rel="preload" href="assets/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Galmuri14.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Galmuri7.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Galmuri9.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/galmuri.css">
 <link rel="stylesheet" href="css/ui.css">
+<!-- preload:start -->
+<link rel="modulepreload" href="src/main.js">
+<link rel="modulepreload" href="src/ui/fade.js">
+<link rel="modulepreload" href="src/ui/pixels.js">
+<link rel="modulepreload" href="src/meta/cutscene.js">
+<link rel="modulepreload" href="src/meta/save.js">
+<link rel="modulepreload" href="src/game/battle.js">
+<link rel="modulepreload" href="src/data/necro.js">
+<link rel="modulepreload" href="src/core/fx.js">
+<link rel="modulepreload" href="src/data/kits.js">
+<link rel="modulepreload" href="src/data/kits5.js">
+<link rel="modulepreload" href="src/data/kits4.js">
+<link rel="modulepreload" href="src/data/kits3.js">
+<link rel="modulepreload" href="src/data/kits2.js">
+<link rel="modulepreload" href="src/data/kitlib.js">
+<link rel="modulepreload" href="src/game/unit.js">
+<link rel="modulepreload" href="src/data/roster.js">
+<link rel="modulepreload" href="src/game/boss.js">
+<link rel="modulepreload" href="src/game/boss2.js">
+<link rel="modulepreload" href="src/game/rig.js">
+<link rel="modulepreload" href="src/game/horde.js">
+<link rel="modulepreload" href="src/game/body.js">
+<link rel="modulepreload" href="src/data/stages.js">
+<link rel="modulepreload" href="src/data/minions.js">
+<link rel="modulepreload" href="src/data/bosses.js">
+<link rel="modulepreload" href="src/core/draw.js">
+<link rel="modulepreload" href="src/core/color.js">
+<link rel="modulepreload" href="src/core/audio.js">
+<link rel="modulepreload" href="src/core/math.js">
+<link rel="modulepreload" href="src/core/sprites.js">
+<link rel="preload" href="assets/zombies/catalog.json" as="fetch" crossorigin>
+<link rel="preload" href="assets/zombies/zombies_atlas.png" as="image">
+<link rel="preload" href="assets/necro/1_apprentice.png" as="image">
+<link rel="preload" href="assets/necro/2_necromancer.png" as="image">
+<link rel="preload" href="assets/necro/3_death_lord.png" as="image">
+<link rel="preload" href="assets/necro/4_lich.png" as="image">
+<link rel="preload" href="assets/necro/5_lich_king.png" as="image">
+<link rel="preload" href="assets/necro/necro.json" as="fetch" crossorigin>
+<link rel="preload" href="assets/minions/minions.json" as="fetch" crossorigin>
+<link rel="preload" href="assets/minions/minions_atlas.json" as="fetch" crossorigin>
+<link rel="preload" href="assets/minions/minions_atlas.png" as="image">
+<link rel="preload" href="assets/bosses/01_ice_golem.png" as="image">
+<link rel="preload" href="assets/bosses/02_slime_horror.png" as="image">
+<link rel="preload" href="assets/bosses/03_rock_golem.png" as="image">
+<link rel="preload" href="assets/bosses/04_dark_knight.png" as="image">
+<link rel="preload" href="assets/bosses/05_fire_demon.png" as="image">
+<link rel="preload" href="assets/bosses/06_abyss_spawn.png" as="image">
+<link rel="preload" href="assets/bosses/07_aqua_mech.png" as="image">
+<link rel="preload" href="assets/bosses/08_gold_demon.png" as="image">
+<!-- preload:end -->
 </head>
 <body>
 <div id="app" data-mode="boot">
@@ -23,6 +81,7 @@
       <button id="retreat" class="btn sm danger">후퇴</button>
     </div>
     <div class="tools" data-show="menu">
+      <button id="fsBtn" class="btn sm icon-only" title="전체화면 켜기/끄기" aria-label="전체화면"><i class="ico" style="--i:var(--i-full)"></i></button>
       <button id="soundBtn" class="btn sm icon-only" title="소리 켜기/끄기" aria-label="소리"><i class="ico" style="--i:var(--i-note)"></i></button>
     </div>
   </header>
