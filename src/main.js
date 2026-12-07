@@ -26,7 +26,8 @@ import { Fade } from './ui/fade.js';
 installPixels();
 const $ = (id) => document.getElementById(id);
 const app = $('app'), cv = $('view'), ctx = cv.getContext('2d');
-const view = { S: 4, cx: 0, cy: 0, ox: 0, oy: 0 };
+const view = { S: 4, cx: 0, cy: 0, ox: 0, oy: 0, F: 4, bx: 0, by: 0 };
+const bufCv = document.createElement('canvas'), bufCtx = bufCv.getContext('2d'); // 전투를 정수 배율로 그려 두는 곳
 const fade = new Fade($('fade'));
 let Z, NECRO, MIN, bossSprites = {}, bgs = {};
 let scene = null, mode = 'boot', battle = null, auto = false, lobbyScene = null;
@@ -45,10 +46,12 @@ function resize() {
   cv.width = Math.max(1, Math.floor(r.width * dpr)); cv.height = Math.max(1, Math.floor(r.height * dpr));
   if (mode === 'battle') {
     // 위 24px(하늘)은 잘려도 되는 여백으로 보고, 나머지 156px이 화면에 꽉 차게
-    const vis = FIELD.H - 24;
-    view.S = Math.max(1, Math.floor(Math.min(cv.width / FIELD.W, cv.height / vis)));
-    view.ox = Math.floor((cv.width - FIELD.W * view.S) / 2);
-    view.oy = Math.floor((cv.height - vis * view.S) / 2 - 24 * view.S);
+    // 정수 배율만 쓰면 폰에서 전장이 손바닥만 해진다. 정수 배율로 따로 그린 뒤 화면에 꽉 차게(소수 배율로) 옮겨 그린다.
+    const vis = FIELD.H - 24, F = Math.max(0.5, Math.min(cv.width / FIELD.W, cv.height / vis));
+    view.S = Math.max(1, Math.ceil(F - 0.02));
+    view.ox = 0; view.oy = -24 * view.S;
+    if (bufCv.width !== FIELD.W * view.S || bufCv.height !== vis * view.S) { bufCv.width = FIELD.W * view.S; bufCv.height = vis * view.S; }
+    view.F = F; view.bx = Math.floor((cv.width - FIELD.W * F) / 2); view.by = Math.floor((cv.height - vis * F) / 2);
   } else {
     // 로비와 연출은 320×180을 화면에 꽉 채운다(정수 배율, 넘치는 쪽은 잘림). 바닥이 아래에 붙도록.
     view.S = Math.max(1, Math.ceil(Math.max(cv.width / 320, cv.height / 180) - 0.15));
@@ -487,11 +490,14 @@ function beginBattle(rid, diff, stage = STAGES) {
   sfx(isBoss ? 'roar' : 'warn'); bgm('battle');
 }
 function drawBattle(ctx) {
-  const B = battle, sh = B.shakeOffset();
-  ctx.setTransform(1, 0, 0, 1, Math.round(view.ox + sh.x * view.S), Math.round(view.oy + sh.y * view.S));
-  ctx.imageSmoothingEnabled = false;
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, FIELD.W * view.S, FIELD.H * view.S); ctx.clip();
-  B.render(ctx, view); ctx.restore();
+  const B = battle, sh = B.shakeOffset(), g = bufCtx;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0d0810'; g.fillRect(0, 0, bufCv.width, bufCv.height);
+  g.setTransform(1, 0, 0, 1, Math.round(view.ox + sh.x * view.S), Math.round(view.oy + sh.y * view.S));
+  g.imageSmoothingEnabled = false;
+  g.save(); g.beginPath(); g.rect(0, 0, FIELD.W * view.S, FIELD.H * view.S); g.clip();
+  B.render(g, view); g.restore();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(bufCv, view.bx, view.by, Math.round(bufCv.width * view.F / view.S), Math.round(bufCv.height * view.F / view.S));
   hud();
 }
 function banner(t1, t2) {
@@ -556,7 +562,7 @@ function hud() {
 }
 function toWorld(e) {
   const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  return { x: ((e.clientX - r.left) * dpr - view.ox) / view.S, y: ((e.clientY - r.top) * dpr - view.oy) / view.S };
+  return { x: ((e.clientX - r.left) * dpr - view.bx) / view.F, y: ((e.clientY - r.top) * dpr - view.by) / view.F + 24 };
 }
 cv.addEventListener('pointerdown', (e) => {
   unlockAudio();
@@ -615,11 +621,12 @@ $('cineSkip').onclick = (e) => { e.stopPropagation(); if (scene && scene.skip) {
 
 // ═════════ 루프 ═════════
 let last = performance.now(), tt = 0;
+const portraitQ = matchMedia('(orientation: portrait) and (max-width: 600px)');
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; tt += dt;
   fade.update(dt);
   if (scene) {
-    scene.update(dt);
+    if (!(mode === 'battle' && portraitQ.matches)) scene.update(dt); // 세로로 들고 있으면 전투를 잠시 멈춘다
     if (scene.done && scene.onDone) { const f = scene.onDone; scene.onDone = null; f(); }
     if (mode !== 'battle') {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0d0810'; ctx.fillRect(0, 0, cv.width, cv.height);
